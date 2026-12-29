@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-3I4eKDB+OPAuKqj3vPpJDxHd/atm3lY2CX4KI//xYEk=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0=' 'sha256-2AEi/uCgGlc43qdSaQvr9R8v0utS6dtGe/lhhhj2V+I='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-3I4eKDB+OPAuKqj3vPpJDxHd/atm3lY2CX4KI//xYEk=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0=' 'sha256-2AEi/uCgGlc43qdSaQvr9R8v0utS6dtGe/lhhhj2V+I=' 'sha256-g/2555UTlGG1bFqPD1oCEZhW8lHHwu+Af4wkzZUUCF8='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io"/>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('afisare-tema')||localStorage.getItem('lexicon-theme');if(t==='light'||t==='dark')d.dataset.theme=t;var s=localStorage.getItem('afisare-text');if(s==='mare'||s==='foarte-mare')d.dataset.text=s;}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Cum notezi și compari rezultatele · Laboratorul AI</title>
@@ -185,6 +185,7 @@ html[data-text="foarte-mare"]{zoom:1.25}
 <body>
 <main class="wrap">
 <div class="af-wrap" data-afv="5"><button type="button" class="af-btn" id="afBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="afMenu"><span class="af-ico" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span class="af-t">Afișare</span></button><div class="af-menu" id="afMenu" role="menu" aria-label="Afișare" hidden><p class="af-h" id="afHText">Mărimea textului</p><div role="group" aria-labelledby="afHText"><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="normal"><span class="af-i" aria-hidden="true"></span><span>Normală</span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="mare"><span class="af-i" aria-hidden="true"></span><span>Mare</span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="foarte-mare"><span class="af-i" aria-hidden="true"></span><span>Foarte mare</span><span class="af-ck" aria-hidden="true">✓</span></button></div><div class="af-sep" role="separator"></div><p class="af-h" id="afHTema">Tema</p><div role="group" aria-labelledby="afHTema"><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="auto"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span>Automată<span class="af-sub">după setarea telefonului sau a calculatorului</span></span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="light"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></span><span>Luminoasă<span class="af-sub">fundal luminos</span></span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="dark"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></span><span>Întunecată<span class="af-sub">fundal întunecat</span></span><span class="af-ck" aria-hidden="true">✓</span></button></div></div></div>
+<p class="din-back" id="dinBack" hidden style="margin:0 0 10px;font-weight:600"><a href="#"></a></p>
 <div class="crumbs"><a href="index.html">Laboratorul AI</a> › Modulul 1 · De la observație la experiment › Lecția 4 din 5</div>
 <p class="note">Exemplele sunt inventate pentru lecție.</p>
 <h1>Cum notezi și compari rezultatele</h1>
@@ -234,7 +235,7 @@ html[data-text="foarte-mare"]{zoom:1.25}
 </tbody>
 </table>
 <p>Din 20 de cazuri puse în A și în B ies 40 de rânduri. Dacă păstrezi doar totalurile, nu mai poți verifica o notă și nu mai vezi la ce cazuri diferă A de B.</p>
-<p><b>Totalul îl spui cu numitorul</b>, adică împreună cu numărul total de cazuri sau de încercări: „4 din 20”, nu „20%”. Un procent ascunde cât de mic e testul: 20% poate fi 1 din 5 sau 200 din 1000. Din curs știi că „3 din 3” spune mai puțin decât „47 din 50” (<a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/modul-8/lectia-4.html" style="color:var(--accent)">Modulul 8</a>). Numărul de cazuri se mai numește mărimea eșantionului. Spui și ce ai numărat: la „Același răspuns?”, 10 încercări ale aceleiași întrebări, nu 10 întrebări diferite.</p>
+<p><b>Totalul îl spui cu numitorul</b>, adică împreună cu numărul total de cazuri sau de încercări: „4 din 20”, nu „20%”. Un procent ascunde cât de mic e testul: 20% poate fi 1 din 5 sau 200 din 1000. Din curs știi că „3 din 3” spune mai puțin decât „47 din 50” (<a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/modul-8/lectia-4.html#din=lab-lectia-4" style="color:var(--accent)">Modulul 8</a>). Numărul de cazuri se mai numește mărimea eșantionului. Spui și ce ai numărat: la „Același răspuns?”, 10 încercări ale aceleiași întrebări, nu 10 întrebări diferite.</p>
 <p><b>„Neclar” se spune separat.</b></p>
 <ul>
 <li>Nu scoți răspunsurile neclare: numitorul s-ar schimba pe ascuns, de la 20 la 16.</li>
@@ -248,7 +249,7 @@ html[data-text="foarte-mare"]{zoom:1.25}
 <div class="kicker">Comparația</div>
 <h2>Caz cu caz, nu doar totalul</h2>
 <p>La Sorin, totalurile sunt 4 din 20 acceptate în A și 5 din 20 în B. Pare o creștere de un caz.</p>
-<p>În curs ai văzut că același caz poate ieși diferit de la o rulare la alta (<a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/modul-10/lectia-2.html" style="color:var(--accent)">Modulul 10</a>). De aceea un total poate ascunde mișcări în ambele sensuri, pe care aici le numeri de mână. Fiecare caz a fost pus și în A, și în B, deci are o <b>pereche</b> de note. Le pui una lângă alta:</p>
+<p>În curs ai văzut că același caz poate ieși diferit de la o rulare la alta (<a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/modul-10/lectia-2.html#din=lab-lectia-4" style="color:var(--accent)">Modulul 10</a>). De aceea un total poate ascunde mișcări în ambele sensuri, pe care aici le numeri de mână. Fiecare caz a fost pus și în A, și în B, deci are o <b>pereche</b> de note. Le pui una lângă alta:</p>
 <span class="fict">Exemplu fictiv</span>
 <table class="res">
 <thead><tr><th>Nota în A → nota în B</th><th>Cazuri</th></tr></thead>
@@ -283,7 +284,7 @@ html[data-text="foarte-mare"]{zoom:1.25}
 </tbody>
 </table>
 <p><b>O verificare simplă:</b> întreabă-te ce ar fi ieșit dacă toate răspunsurile neclare ar fi căzut în partea care îți strică verdictul. Dacă verdictul se schimbă, rezultatul e <b>neconcludent</b>: nu arată nici că predicția se potrivește, nici că e contrazisă. E un rezultat cinstit, nu un eșec.</p>
-<p><b>Apoi, separat: cât de departe e rezultatul de criteriu.</b> O predicție îndeplinită nu dovedește un efect. O diferență mică, pe puține cazuri, poate fi și variație (zgomot) de la o rulare la alta (<a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/modul-10/lectia-2.html" style="color:var(--accent)">Modulul 10</a>). O scrii cum e, „5 față de 4, din 20”, și nu o numești efect. Dar nu schimbi verdictul și nu adaugi acum un prag: verdictul și distanța față de criteriu sunt două întrebări diferite.</p>
+<p><b>Apoi, separat: cât de departe e rezultatul de criteriu.</b> O predicție îndeplinită nu dovedește un efect. O diferență mică, pe puține cazuri, poate fi și variație (zgomot) de la o rulare la alta (<a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/modul-10/lectia-2.html#din=lab-lectia-4" style="color:var(--accent)">Modulul 10</a>). O scrii cum e, „5 față de 4, din 20”, și nu o numești efect. Dar nu schimbi verdictul și nu adaugi acum un prag: verdictul și distanța față de criteriu sunt două întrebări diferite.</p>
 </section>
 
 <!-- 5 -->
@@ -684,5 +685,6 @@ window.termPop=function(doc,link){
   pop.addEventListener('close',()=>{if(from)from.focus({preventScroll:true});from=null;});
 };
 termPop(document,true);</script>
+<script>(function(){var m=/^#din=(t|lab)-([a-z0-9-]+)$/.exec(location.hash);if(!m)return;var p=document.getElementById('dinBack');if(!p)return;var a=p.firstChild,id=m[2],L='https://ovidiuboticiu.github.io/';if(m[1]==='t'){var n=null;try{var D=JSON.parse(document.getElementById('term-data').textContent);n=D[id]&&D[id].en;}catch(e){}a.href=L+'lexicon-ai/index.html#'+id;a.textContent='← Înapoi la '+(n?'termenul „'+n+'”':'lexicon');}else{var k=/^(?:m(\d+)-)?lectia-(\d+)$/.exec(id);if(!k)return;a.href=L+'laboratorul-ai/'+id+'.html';a.textContent='← Înapoi la Laborator, modulul '+(k[1]||1)+', lecția '+k[2];}p.hidden=false;})();</script>
 </body>
 </html>
