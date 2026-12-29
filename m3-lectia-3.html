@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-vUa+KPKCnFfrW0R0QEFP3cuz0jQ2mCbZ6GJtc2KLyC4=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-vUa+KPKCnFfrW0R0QEFP3cuz0jQ2mCbZ6GJtc2KLyC4=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0=' 'sha256-2AEi/uCgGlc43qdSaQvr9R8v0utS6dtGe/lhhhj2V+I='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io"/>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('afisare-tema')||localStorage.getItem('lexicon-theme');if(t==='light'||t==='dark')d.dataset.theme=t;var s=localStorage.getItem('afisare-text');if(s==='mare'||s==='foarte-mare')d.dataset.text=s;}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Câte cazuri · Laboratorul AI</title>
@@ -568,6 +568,45 @@ f.addEventListener('submit',function(e){e.preventDefault();st.textContent='';
   }).catch(function(x){spune(x&&x.name==='AbortError'?'Serviciul de mesaje nu răspunde. Textul tău a rămas aici; încearcă din nou puțin mai târziu.':'Mesajul nu a plecat. Verifică legătura la internet și încearcă din nou. Textul tău a rămas aici.');
   }).then(function(){clearTimeout(tm);cimp.forEach(function(x){x.readOnly=false;});tr.disabled=false;tr.textContent='Trimite mesajul';});
 });})();</script>
+<script type="application/json" id="term-data">{"sample-size": {"en": "Sample size", "ro": "Mărimea eșantionului", "def": "Numărul de unități de observație incluse într-o analiză: sarcini, cazuri, episoade sau rulări. Unitățile pot fi dependente, de aceea trebuie precizat ce numărăm și cum tratăm dependența; 100 de rulări pe 10 sarcini nu echivalează cu 100 de sarcini diferite.", "why": "Dacă rulezi același test de zece ori, nu ai automat zece cazuri independente. Precizarea unității de analiză împiedică raportarea unei precizii statistice înșelătoare.", "ex": "Rulezi un asistent de cinci ori pe aceleași 20 de întrebări și ai 100 de răspunsuri. Pentru întrebarea „cât de bine răspunde la întrebări de felul acesta”, eșantionul are 20 de întrebări, nu 100: răspunsurile repetate la aceeași întrebare pot semăna între ele mai mult decât răspunsurile la întrebări diferite."}, "confidence-interval": {"en": "Confidence interval", "ro": "Interval de încredere", "def": "Interval estimat din date printr-o metodă statistică ce are o rată de acoperire specificată în repetarea ipotetică a experimentului. Un interval de încredere de 95% nu înseamnă, în interpretarea frecventistă, că există o probabilitate de 95% ca parametrul fix să fie în acel interval observat.", "why": "Dacă un sistem reușește pe 36 din 50 de sarcini, estimarea de 72% este încă nesigură: un interval de încredere de 95% poate avea o lățime de ordinul a ±13 puncte procentuale, în funcție de metodă și presupuneri. Pentru a evalua un avantaj de 4 puncte față de alt sistem trebuie estimat direct intervalul diferenței, preferabil cu observații pereche atunci când sarcinile coincid.", "ex": "Exemplu fictiv. Un chatbot răspunde corect la 42 din 60 de întrebări de test, adică 70%. Intervalul de încredere de 95% (metoda Wilson) e aproximativ între 57% și 80%. Raportul scrie „70%, între 57% și 80%”, ca cititorul să vadă cât de nesigură e estimarea ratei de reușită pe întrebări de același fel, după un set atât de mic."}, "variance-noise": {"en": "Variance · noise", "ro": "Varianță · zgomot", "def": "Varianța este măsura dispersiei unei variabile în jurul mediei sale, de exemplu E[(X−E[X])²]. Zgomotul desemnează fluctuații sau perturbații ale datelor ori măsurării. Variabilitatea observată între rulări poate avea cauze multiple și nu este sinonimă cu zgomotul.", "why": "Pentru a deosebi un efect real de fluctuații, avem nevoie de repetări și de o estimare a variabilității; un singur rezultat nu arată cât de stabil este sistemul.", "ex": "Exemplu fictiv. Rulezi de trei ori același prompt pe aceleași 20 de întrebări, fără să schimbi nimic, și obții 14, 16 și 15 răspunsuri corecte. Media e 15, iar varianța celor trei scoruri e 1. Diferențele arată cât variază scorul de la o rulare la alta, nu și de ce; o greșeală întâmplătoare de notare, de pildă, ar adăuga zgomot. Un prompt nou care obține 16 nu e, numai din atât, mai bun."}}</script>
+<style id="term-pop-css" media="not all">#term-pop{width:calc(100% - 32px);max-width:640px;max-height:85vh;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--text);overflow:hidden}
+#term-pop[open]{display:flex;flex-direction:column}
+#term-pop::backdrop{background:rgba(10,14,22,.5)}
+#term-pop .pop-bar{display:flex;justify-content:flex-end;padding:8px 10px;border-bottom:1px solid var(--line)}
+#term-pop .pop-close{font:inherit;font-size:15px;font-weight:650;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--text);cursor:pointer}
+#term-pop .pop-body{overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 18px}
+#term-pop h3{font-family:Georgia,"Times New Roman",serif;font-size:24px;margin:0;color:var(--heading)}
+#term-pop .pop-ro{color:var(--muted);margin:2px 0 10px}
+#term-pop .pop-box{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
+#term-pop .pop-link{margin:14px 0 0}
+#term-pop .pop-box b{display:block;font-size:12px;letter-spacing:.06em;color:var(--accent)}
+</style>
+<script>
+window.termPop=function(doc,link){
+  const D=JSON.parse(document.getElementById('term-data').textContent);
+  if(doc.getElementById('term-pop'))return;
+  const pop=doc.createElement('dialog');if(typeof pop.showModal!=='function')return;
+  const st=doc.createElement('style');st.textContent=document.getElementById('term-pop-css').textContent;doc.head.appendChild(st);
+  pop.id='term-pop';pop.setAttribute('aria-labelledby','term-pop-title');
+  pop.innerHTML='<div class="pop-bar"><button type="button" class="pop-close">Închide</button></div><div class="pop-body"></div>';
+  doc.body.appendChild(pop);const body=pop.querySelector('.pop-body');let from=null;
+  const el=(t,c,x)=>{const e=doc.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+  const box=(l,x)=>{const d=el('div','pop-box');d.append(el('b','',l),doc.createTextNode(x));return d;};
+  doc.addEventListener('click',ev=>{
+    const a=ev.target.closest&&ev.target.closest('a[href*="/lexicon-ai/termeni/"]');if(!a||a.closest('#term-pop'))return;
+    const m=a.getAttribute('href').match(/termeni\/([a-z0-9-]+)\.html/);const t=m&&D[m[1]];if(!t)return;
+    ev.preventDefault();ev.stopPropagation();
+    const h=el('h3','',t.en);h.id='term-pop-title';const parts=[h];
+    if(t.ro&&t.ro!==t.en)parts.push(el('p','pop-ro',t.ro));
+    parts.push(el('p','',t.def),box('DE CE CONTEAZĂ',t.why));if(t.ex)parts.push(box('EXEMPLU',t.ex));
+    if(link){const p=el('p','pop-link'),l=el('a','','Pagina termenului →');l.href=a.href;l.target='_blank';l.rel='noopener';p.append(l);parts.push(p);}
+    body.replaceChildren(...parts);from=a;pop.showModal();body.scrollTop=0;
+  },true);
+  pop.querySelector('.pop-close').addEventListener('click',()=>pop.close());
+  pop.addEventListener('click',ev=>{if(ev.target===pop)pop.close();});
+  pop.addEventListener('close',()=>{if(from)from.focus({preventScroll:true});from=null;});
+};
+termPop(document,true);</script>
 </body>
 </html>
 
