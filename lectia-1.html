@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-QKpPY5xm5Gs7aYzElQPNk6hq5Ej6JGAINpy8ef4EpZ4=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0=' 'sha256-2AEi/uCgGlc43qdSaQvr9R8v0utS6dtGe/lhhhj2V+I=' 'sha256-g/2555UTlGG1bFqPD1oCEZhW8lHHwu+Af4wkzZUUCF8='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-rvNZuiH5ZS7dzNYd7Hb1cYqplNQmucSZloqdRXkK2Xw=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0=' 'sha256-2AEi/uCgGlc43qdSaQvr9R8v0utS6dtGe/lhhhj2V+I=' 'sha256-g/2555UTlGG1bFqPD1oCEZhW8lHHwu+Af4wkzZUUCF8='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io"/>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('afisare-tema')||localStorage.getItem('lexicon-theme');if(t==='light'||t==='dark')d.dataset.theme=t;var s=localStorage.getItem('afisare-text');if(s==='mare'||s==='foarte-mare')d.dataset.text=s;}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>De la observație la întrebare · Laboratorul AI</title>
@@ -384,7 +384,7 @@ html[data-text="foarte-mare"]{zoom:1.25}
   const QUIZ=[
     {q:'Ai văzut un singur răspuns greșit. Ce poți spune?',o:['Că modelul nu știe răspunsul.','Un eșec aici; cât de des, nu se știe.','Modelul greșește des la astfel de întrebări.'],a:1,why:'Un singur caz nu dă o frecvență și nici o cauză: poate ar răspunde corect la o nouă încercare. „Des” cere multe încercări.'},
     {q:'Un asistent primește o notă care interzice o funcție, apoi o propune totuși. Ce întrebare poți investiga direct, din răspunsurile lui?',o:['Își amintește asistentul notele atunci când decizia lui chiar contează?','În câte răspunsuri respectă regula din notă?','E mai bună o notă scurtă decât una lungă, în general?'],a:1,why:'Are ceva de numărat, direct în răspunsuri. „Când contează” și „mai bună” nu spun ce măsori, iar dacă a citit nota nu vezi într-un chatbot obișnuit.'},
-    {q:'Afli că efectul pe care voiai să-l studiezi e deja descris într-un studiu. Ce faci?',o:['Îl testezi cu întrebările tale și spui că e un test propriu.','Îl testezi și îl anunți ca pe un efect nou, descoperit de tine.','Renunți: un efect deja studiat nu mai merită verificat.'],a:0,why:'Un efect deja descris merită verificat și în condițiile tale. Cu alte întrebări și alt model e un test propriu, nu o reproducere: reproducerea înseamnă aceleași date și același protocol.'}
+    {q:'Afli că efectul pe care voiai să-l studiezi e deja descris într-un studiu. Ce faci?',o:['Îl testezi în condițiile tale și citezi studiul inițial.','Îl testezi și îl anunți ca pe un efect nou, descoperit de tine.','Renunți: un efect deja studiat nu mai merită verificat.'],a:0,why:'Un efect deja descris merită verificat și în condițiile tale, cu trimitere la studiul de la care ai pornit. E un test propriu al unui efect deja descris: nu o descoperire și nici o reproducere, care ar cere aceleași date și același protocol.'}
   ];
   const qh=document.getElementById('quiz');let qa=0;
   QUIZ.forEach((c,n)=>{
