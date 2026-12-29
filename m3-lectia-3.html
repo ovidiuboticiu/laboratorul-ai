@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-vUa+KPKCnFfrW0R0QEFP3cuz0jQ2mCbZ6GJtc2KLyC4=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0=' 'sha256-2AEi/uCgGlc43qdSaQvr9R8v0utS6dtGe/lhhhj2V+I=' 'sha256-g/2555UTlGG1bFqPD1oCEZhW8lHHwu+Af4wkzZUUCF8='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-w1/pGPnzR/4IQHzvKRmNAYET3Y0HPpZlqEjTWjvFoew=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0=' 'sha256-2AEi/uCgGlc43qdSaQvr9R8v0utS6dtGe/lhhhj2V+I=' 'sha256-g/2555UTlGG1bFqPD1oCEZhW8lHHwu+Af4wkzZUUCF8='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io"/>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('afisare-tema')||localStorage.getItem('lexicon-theme');if(t==='light'||t==='dark')d.dataset.theme=t;var s=localStorage.getItem('afisare-text');if(s==='mare'||s==='foarte-mare')d.dataset.text=s;}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Câte cazuri · Laboratorul AI</title>
@@ -241,7 +241,7 @@ html[data-text="foarte-mare"]{zoom:1.25}
 <p><b>2. Cea mai mică diferență care iese clar.</b> Pe aceleași întrebări, în A și în B, o diferență iese clar când tot intervalul ei e de o parte a lui zero. Cât de mare trebuie să fie, cel puțin?</p>
 <table class="res" id="t-diff"></table>
 <p class="hint" id="t-note"></p>
-<p>Ce înseamnă pentru studiul tău: cu 10 întrebări ies clar doar diferențe mari, de aproximativ jumătate din numărul total de întrebări. Cu 20, intervalul de obicei se îngustează, dar o diferență de câteva întrebări tot poate rămâne neconcludentă. Un studiu mic poate arăta o diferență mare; o diferență mică o poate rata. De aceea „neconcludent” e un rezultat probabil, nu un eșec.</p>
+<p>Ce înseamnă pentru studiul tău: cu 10 întrebări ies clar doar diferențe mari, de aproximativ jumătate din numărul total de întrebări. Cu 20, intervalul de obicei se îngustează, dar o diferență de câteva întrebări tot poate ieși fără efect detectat. Un studiu mic poate arăta o diferență mare; o diferență mică o poate rata. De aceea „fără efect detectat” e un rezultat probabil, nu un eșec.</p>
 </section>
 
 <!-- 4 -->
@@ -359,7 +359,7 @@ html[data-text="foarte-mare"]{zoom:1.25}
 
   const OPTS=['Urmează planul','Decizie luată după date','Abatere, notată ca atare'];
   const CASES=[
-    {q:'Ai fixat 10 întrebări. La a 10-a, intervalul diferenței cuprinde zero, așa că mai adaugi 10, ca să vezi dacă iese clar.',a:1,why:'Decizie luată după date: ai adăugat cazuri pentru că rezultatul nu arăta cum voiai. Tocmai asta face oprirea (sau continuarea) să depindă de rezultat. Raportezi rezultatul la 10, neconcludent.'},
+    {q:'Ai fixat 10 întrebări. La a 10-a, intervalul diferenței cuprinde zero, așa că mai adaugi 10, ca să vezi dacă iese clar.',a:1,why:'Decizie luată după date: ai adăugat cazuri pentru că rezultatul nu arăta cum voiai. Tocmai asta face oprirea (sau continuarea) să depindă de rezultat. Raportezi rezultatul la 10: fără efect detectat.'},
     {q:'Înainte de fixarea planului și de prima conversație, alegi 20 de întrebări în loc de 10, pentru că din tabelul lecției ai văzut că, la 10, doar diferențele foarte mari ies clar.',a:0,why:'Urmează planul: ai ales numărul înainte de a strânge datele, cu un motiv care nu ține de rezultat. Tabelul arată ce poate vedea studiul, nu ce va ieși.'},
     {q:'La a 7-a conversație, aplicația trece la alt model. Te oprești, scrii în jurnal ce s-a întâmplat și nu combini cele două serii.',a:2,why:'Abatere, notată ca atare: oprirea nu vine din rezultat, ci dintr-o schimbare pe care n-o controlezi. O notezi cu data și o spui în raport, lângă planul fixat.'},
     {q:'Ai fixat 20 de întrebări. La a 12-a întrebare, diferența pare mare, dar mergi mai departe până la 20, cum scrie în plan.',a:0,why:'Urmează planul: te oprești la numărul fixat, oricum ar arăta rezultatul pe parcurs. O diferență mare la jumătate poate scădea până la capăt.'}
