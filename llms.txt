@@ -1,0 +1,13 @@
+# Laboratorul AI
+
+> 20 de lecții în limba română în care cititorul învață să verifice singur o întrebare despre AI: de la observație la ipoteză, test, studiu cu plan fixat dinainte și raport. Autor: Ovidiu Boticiu. Texte sub CC BY-SA 4.0.
+
+## Pagini
+
+- [Cuprinsul Laboratorului](https://ovidiuboticiu.github.io/laboratorul-ai/): modulele și lecțiile
+- [AI pas cu pas](https://ovidiuboticiu.github.io/ai-pas-cu-pas/): cursul care îl precede
+- [Lexiconul agenților AI](https://ovidiuboticiu.github.io/lexicon-ai/): termenii folosiți
+
+## Optional
+
+- [Sitemap](https://ovidiuboticiu.github.io/laboratorul-ai/sitemap.xml)

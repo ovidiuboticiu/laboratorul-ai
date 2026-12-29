@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-vUa+KPKCnFfrW0R0QEFP3cuz0jQ2mCbZ6GJtc2KLyC4=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io"/>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('afisare-tema')||localStorage.getItem('lexicon-theme');if(t==='light'||t==='dark')d.dataset.theme=t;var s=localStorage.getItem('afisare-text');if(s==='mare'||s==='foarte-mare')d.dataset.text=s;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Câte cazuri · Laboratorul AI</title>
+<meta name="description" content="Câte cazuri folosești se scrie în plan înainte de a strânge datele. Te oprești la acel număr, oricum ar arăta rezultatul pe parcurs. Laboratorul AI, modulul 3, lecția 3."/>
+<style>
+:root{
+  --bg:#f4f1ea;--paper:#fffdf8;--text:#22252b;--heading:#14171c;--muted:#656a73;--line:#e2ddd2;
+  --accent:#1f4e9b;--accent-soft:#e8eef8;--ok:#1e6b48;--ok-soft:#e3f2ea;--no:#a8401c;--no-soft:#f8e7df;
+  --warn-soft:#fbf1d9;--focus:#2459a6;--shadow:0 12px 32px rgba(40,35,20,.09);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171b;--paper:#1d2026;--text:#dde1e7;--heading:#f3f4f6;--muted:#9aa2ad;--line:#30343d;
+  --accent:#86aaf0;--accent-soft:#232c3c;--ok:#74d1a0;--ok-soft:#1b2c24;--no:#f0a183;--no-soft:#33221c;
+  --warn-soft:#2e2a1d;--focus:#5b84c9;--shadow:0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#15171b;--paper:#1d2026;--text:#dde1e7;--heading:#f3f4f6;--muted:#9aa2ad;--line:#30343d;
+  --accent:#86aaf0;--accent-soft:#232c3c;--ok:#74d1a0;--ok-soft:#1b2c24;--no:#f0a183;--no-soft:#33221c;
+  --warn-soft:#2e2a1d;--focus:#5b84c9;--shadow:0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.62 Inter,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:18px 18px 80px}
+.crumbs{font-size:13px;color:var(--muted);letter-spacing:.02em}
+.crumbs b{color:var(--text);font-weight:650}
+.crumbs a{color:var(--accent);font-weight:600}
+.note{margin:10px 0 0;padding:7px 12px;border-radius:8px;background:var(--warn-soft);font-size:13px;color:var(--muted)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,6vw,42px);line-height:1.12;margin:14px 0 4px;color:var(--heading)}
+.meta{font-size:14px;color:var(--muted)}
+.bar{display:flex;gap:5px;margin:5px 0 9px}
+.bar button{flex:1;min-width:0;height:32px;margin:0;padding:0;border:0;background:none;cursor:pointer;position:relative}.bar button::before{content:"";position:absolute;left:0;right:0;top:13px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}.bar button:disabled{cursor:default}.bar button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar button.done::before{background:var(--accent)}.bar button.seen::before{background:var(--accent);opacity:.65}
+.step{display:none;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;box-shadow:var(--shadow);animation:in .35s ease}
+.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step{animation:none}html{scroll-behavior:auto}}
+.kicker{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1.2;margin:6px 0 10px;color:var(--heading)}
+p{margin:10px 0}
+.big{font-size:20px;font-family:Georgia,"Times New Roman",serif;color:var(--heading)}
+.quote{margin:14px 0;padding:14px 16px;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;background:var(--accent-soft)}
+.cite{font-family:Georgia,serif;font-style:italic}
+.choices{display:grid;gap:9px;margin:14px 0 4px}
+.choice{display:block;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--text);font:inherit;font-size:16px;cursor:pointer;transition:border-color .2s,background .2s}
+.choice:hover:not([disabled]){border-color:var(--accent)}
+.choice:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.choice[disabled]{cursor:default}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice.wrong{border-color:var(--no);background:var(--no-soft)}
+.fb{margin:10px 0 0;padding:11px 14px;border-radius:10px;font-size:15.5px}
+.fb.ok{background:var(--ok-soft)}.fb.no{background:var(--no-soft)}
+.fb[hidden]{display:none}
+.reveal{margin-top:14px;padding:14px 16px;border:1px dashed var(--accent);border-radius:12px}
+.reveal[hidden]{display:none}
+.grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin:16px 0;font-size:14.5px}
+.grid div{padding:10px;border-radius:9px;background:var(--bg);text-align:center}
+.grid .h{background:none;font-weight:700;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;justify-content:center}
+.grid .c-ok{background:var(--ok-soft)}.grid .c-no{background:var(--no-soft)}.grid .c-both{background:var(--no-soft);border:2px solid var(--no)}
+.grid b{display:block;font-size:15px}
+/* pe ecrane înguste sau cu textul mărit din setările telefonului, cuvintele lungi se rup în loc să iasă din ecran */
+.grid>div{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:360px){.grid{gap:4px;font-size:12.5px}.grid b{font-size:13.5px}.grid div{padding:8px 6px}.grid .h{letter-spacing:.02em;font-size:11.5px}}
+.case{margin:14px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+.case .q{margin:0 0 8px}
+.pills{display:flex;flex-wrap:wrap;gap:7px}
+.pill{padding:8px 13px;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer}
+.pill:hover:not([disabled]){border-color:var(--accent)}
+.pill.right{border-color:var(--ok);background:var(--ok-soft)}.pill.wrong{border-color:var(--no);background:var(--no-soft)}
+ol.habits{padding-left:0;list-style:none;counter-reset:h}
+ol.habits li{counter-increment:h;position:relative;padding:0 0 14px 46px}
+ol.habits li::before{content:counter(h);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--paper);font-weight:700;display:flex;align-items:center;justify-content:center}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.nav .btn{flex:none;white-space:nowrap}
+#gate{flex:1;text-align:center;line-height:1.3}
+/* telefon îngust sau text mărit: butoanele rămân pe ecran, mesajul „Răspunde…” trece pe rândul de jos */
+@media (max-width:380px){.nav{flex-wrap:wrap}.nav .btn{padding:10px 14px}#gate{order:3;flex-basis:100%}#gate:empty{display:none}}
+.btn{padding:11px 20px;border:0;border-radius:11px;background:var(--accent);color:var(--paper);font:inherit;font-weight:700;cursor:pointer}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--line);font-weight:600}
+a.btn{text-decoration:none}
+a.btn:not([hidden]){display:inline-block}
+.hint{font-size:13.5px;color:var(--muted)}
+.score{margin-top:12px}
+.score .sc-row{margin:0 0 6px;line-height:1.4}
+.score .sc-val{white-space:nowrap}
+.score .sc-link{display:block}
+.score .sc-more{padding:0;border:0;background:none;color:var(--accent);font:inherit;font-size:15px;text-decoration:underline;cursor:pointer;white-space:nowrap}
+.score .sc-more:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sc-list{margin:4px 0 14px}
+.sc-list[hidden]{display:none}
+.sc-item{margin:8px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:15.5px}
+.sc-item p{margin:0 0 6px}.sc-item p:last-child{margin:0}
+.sc-item .sc-me{padding:4px 10px;border-radius:8px;background:var(--no-soft)}
+.sc-item .sc-ok{padding:4px 10px;border-radius:8px;background:var(--ok-soft)}
+.sc-item .sc-why{color:var(--muted);font-size:14.5px}
+.score .sc-num{font-size:16px;color:var(--heading);white-space:nowrap}
+.terms{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.terms a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--accent);text-decoration:none;font-size:14.5px;background:var(--paper)}
+.terms a:hover{border-color:var(--accent)}
+.terms small{color:var(--muted);margin-left:4px}
+.next{margin-top:16px;padding:14px;border-radius:12px;background:var(--bg);font-size:15px;color:var(--muted)}
+@media (max-width:520px){.grid.g3{grid-template-columns:1fr!important}.step{padding:18px 16px 14px}.grid{font-size:13px}h2{font-size:23px}}
+/* Laborator: componente proprii */
+.fict{display:inline-block;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:var(--warn-soft);border:1px solid var(--line);font:700 11.5px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.ab .card{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:15.5px;overflow-wrap:anywhere}
+.ab .card .lbl{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.ab .card .ask{margin:6px 0}
+.ab .card .ans{margin:6px 0 0;padding:7px 10px;border-radius:8px;background:var(--paper);border:1px dashed var(--line)}
+.res{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.res th,.res td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.res th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.res td.blank{color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.sheet label{display:block;margin:12px 0 4px;font-weight:650}
+.sheet textarea{width:100%;min-height:84px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--text);font:inherit;font-size:15.5px;resize:vertical}
+.sheet textarea:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.pick{display:grid;gap:9px;margin:14px 0 4px}
+.pick .choice .lbl{display:block;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;margin-bottom:4px}
+.pick .choice .obs{display:block;color:var(--muted);font-size:14.5px;margin-bottom:6px}
+.pick .choice.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.sheet[hidden]{display:none}
+@media (max-width:520px){.ab{grid-template-columns:1fr}}
+.res td,.res th{overflow-wrap:break-word;hyphens:manual}
+@media (max-width:520px){.res{font-size:14px}.res th,.res td{padding:8px 6px}.res th{letter-spacing:.02em}}
+
+
+
+
+html[data-text="mare"]{zoom:1.12}
+html[data-text="foarte-mare"]{zoom:1.25}
+.af-wrap{position:relative;float:right;margin:0 0 6px 12px;z-index:40}
+.af-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--muted);padding:6px 11px;font:inherit;font-size:13.5px;line-height:1.3;cursor:pointer}
+.af-btn:hover{border-color:var(--accent);color:var(--accent)}
+.af-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.af-btn .af-ico{display:inline-flex}
+.af-ti{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.af-menu .af-ti{width:18px;height:18px}
+.af-menu .af-i{flex:none;width:22px;display:flex;justify-content:center}
+.af-menu .af-sub{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.af-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:240px;margin:0;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow),0 4px 14px rgba(0,0,0,.18)}
+.af-menu[hidden]{display:none}
+.af-h{margin:6px 10px 2px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.af-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.af-menu button:hover,.af-menu button:focus-visible{background:var(--accent-soft);outline:none}
+.af-menu button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.af-menu .af-ck{margin-left:auto;color:var(--accent);font-weight:700;visibility:hidden}
+.af-menu button[aria-checked="true"]{font-weight:600}
+.af-menu button[aria-checked="true"] .af-ck{visibility:visible}
+.af-sep{height:1px;margin:6px 4px;background:var(--line)}
+@media (max-width:780px){.af-btn{width:44px;height:40px;padding:0;justify-content:center}.af-btn .af-t{display:none}}
+@media print{.af-wrap{display:none}}
+
+/* subsol comun */
+.ss{max-width:760px;margin:0 auto;padding:22px 18px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px;line-height:1.55}
+.ss.ss-in{max-width:none;margin-top:18px;padding:18px 0 0}
+.ss-scrie{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.ss-q{margin:0;color:var(--text);font-weight:600}
+.ss-btn,.ss form button{font:inherit;font-weight:600;padding:8px 16px;border:1px solid var(--accent);border-radius:9px;background:var(--paper);color:var(--accent);cursor:pointer}
+.ss-btn:hover,.ss form button:hover{background:var(--accent);color:var(--paper)}
+.ss-btn:focus-visible,.ss form :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ss-btn[hidden],.ss form[hidden]{display:none}
+.ss form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:16px 0 4px}
+.ss .ss-lat{grid-column:1/-1}
+.ss label{color:var(--text);font-weight:600}
+.ss textarea,.ss input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px 11px;font:inherit;font-size:16px;font-weight:400;color:var(--text);background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.ss textarea{resize:vertical}
+.ss .ss-cap{position:absolute;left:-9999px}
+.ss-tr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.ss-tr p{flex:1 1 260px;margin:0;font-size:13.5px}
+.ss button:disabled{opacity:.6;cursor:default}
+.ss-stare{margin:0;outline:none;color:var(--text);font-weight:600}
+.ss-stare:not(:empty){padding-top:12px}
+.ss-nav{margin:18px 0 0}
+.ss-nav a{color:var(--accent);text-underline-offset:3px}
+@media (max-width:620px){.ss form{grid-template-columns:minmax(0,1fr)}}
+@media print{.ss-scrie,.ss form,.ss-stare{display:none}}
+/* /subsol */
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="af-wrap" data-afv="5"><button type="button" class="af-btn" id="afBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="afMenu"><span class="af-ico" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span class="af-t">Afișare</span></button><div class="af-menu" id="afMenu" role="menu" aria-label="Afișare" hidden><p class="af-h" id="afHText">Mărimea textului</p><div role="group" aria-labelledby="afHText"><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="normal"><span class="af-i" aria-hidden="true"></span><span>Normală</span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="mare"><span class="af-i" aria-hidden="true"></span><span>Mare</span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="foarte-mare"><span class="af-i" aria-hidden="true"></span><span>Foarte mare</span><span class="af-ck" aria-hidden="true">✓</span></button></div><div class="af-sep" role="separator"></div><p class="af-h" id="afHTema">Tema</p><div role="group" aria-labelledby="afHTema"><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="auto"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span>Automată<span class="af-sub">după setarea telefonului sau a calculatorului</span></span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="light"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></span><span>Luminoasă<span class="af-sub">fundal luminos</span></span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="dark"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></span><span>Întunecată<span class="af-sub">fundal întunecat</span></span><span class="af-ck" aria-hidden="true">✓</span></button></div></div></div>
+<div class="crumbs"><a href="index.html">Laboratorul AI</a> › Modulul 3 · Planul unui studiu › Lecția 3 din 5</div>
+<p class="note">Exemplele sunt inventate pentru lecție.</p>
+<h1>Câte cazuri</h1>
+<div class="meta">≈ 15 minute de citit · planul tău: încă 3–5 minute</div>
+<div class="bar" id="bar" role="group" aria-label="Pașii lecției"></div>
+
+<!-- 1 -->
+<section class="step" data-gate="hook">
+<div class="kicker">Situația</div>
+<h2>M-am oprit când a arătat bine</h2>
+<p>Mihai compară două variante ale unui prompt pentru rezumate, A și B, pe aceleași texte. Numără rezumatele care rămân sub 100 de cuvinte. Nu și-a ales dinainte câte texte folosește; se uită la rezultat după fiecare cinci.</p>
+<span class="fict">Exemplu fictiv — nu o predicție a studiului tău</span>
+<table class="res">
+<thead><tr><th>După</th><th>B față de A</th></tr></thead>
+<tbody>
+<tr><td>5 texte</td><td>B are 2 rezumate scurte în plus</td></tr>
+<tr><td>10 texte</td><td>B are 1 în plus</td></tr>
+<tr><td>15 texte</td><td>B are 4 în plus: Mihai se oprește aici</td></tr>
+</tbody>
+</table>
+<p>Mihai scrie: „Pe 15 texte, B dă cu 4 rezumate scurte mai mult.”</p>
+<p><b>Ce e în neregulă?</b></p>
+<div class="choices" data-q="hook">
+<button class="choice" type="button" data-ok="0" data-fb="Mai multe texte pot da o estimare mai precisă, dar dacă momentul opririi e ales tot după rezultat, problema rămâne. Numărul se fixează înainte, nu doar se mărește.">Ajungea să folosească mai multe texte; momentul opririi îl putea alege tot după rezultat.</button>
+<button class="choice" type="button" data-ok="1" data-fb="Exact. Mihai a ales momentul opririi după ce a văzut rezultatele. Cifra de la 15 texte e ce a numărat; din ea nu știe ce ar fi găsit la un număr fixat dinainte, iar diferența raportată poate fi mai mare decât aceea.">A ales momentul opririi după ce a văzut rezultatul.</button>
+<button class="choice" type="button" data-ok="0" data-fb="Mai multe texte nu „diluează” o diferență reală; o estimează mai bine. Dacă diferența de 4 scade când adaugi texte, poate n-a fost atât de mare. Tocmai asta nu poți afla dacă te oprești la vârf.">Nimic: dacă diferența se vede, alte texte n-ar face decât s-o dilueze.</button>
+</div>
+<div class="fb" hidden></div>
+<div class="reveal" hidden><p class="big" style="margin:0">Câte cazuri folosești se hotărăște înainte de a strânge datele, nu când rezultatul arată bine.</p><p style="margin-bottom:0">În această lecție alegi câte întrebări are studiul tău și vezi din calcule ce poate arăta un studiu atât de mic.</p></div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<div class="kicker">Ce se știe</div>
+<h2>Variația, ordinea și intervalul</h2>
+<p><b>Răspunsurile variază.</b> Ai văzut în Modulele 1 și 2: aceeași cerere, în două conversații, poate primi răspunsuri diferite. De aceea o diferență mică între două condiții poate apărea și fără ca ceva să o producă.</p>
+<p><b>Ordinea o amestecă pagina.</b> În Modulul 4, pagina amestecă ordinea celor 30 sau 60 de conversații și o păstrează în plan, ca să reducă riscul ca ordinea în care lucrezi să favorizeze o condiție.</p>
+<p><b>Ce numeri ca „caz”.</b> În studiul tău, un caz e o întrebare: aceeași întrebare, pusă în fiecare condiție.</p>
+<p><b>Intervalul de încredere.</b> Când compari două proporții pe aceleași întrebări, iese o diferență: de exemplu „cu 20 de puncte mai puțin în B”. Intervalul de încredere de 95% arată plaja de diferențe cu care datele tale sunt compatibile. Dacă tot intervalul e sub zero, datele arată o scădere; dacă tot e peste zero, o creștere; dacă intervalul cuprinde zero, datele sunt compatibile și cu absența unei diferențe, iar direcția nu e stabilită. Un interval care cuprinde zero nu înseamnă „nu există diferență”: înseamnă că datele n-au decis. În situații comparabile, mai puține cazuri înseamnă intervale mai largi.</p>
+<p>La calculul intervalului se ține seama de faptul că aceleași întrebări apar în ambele condiții. Cei 95% țin de metoda de calcul; nu sunt șansa ca diferența să fie în acest interval anume. Aici intervalul e <b>orientativ</b>: întrebările sunt alese, nu trase la întâmplare, fiecare e pusă o singură dată în fiecare condiție, iar la 10–20 de întrebări acoperirea nu e exact 95%.</p>
+<p class="hint">Intervalul l-ai văzut și în curs, la „Cât de sigur e rezultatul?” (<a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/modul-10/lectia-3.html" style="color:var(--accent)">Modulul 10, lecția 3</a>). Tot acolo e și capcana opririi când rezultatul arată bine.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<div class="kicker">Ce poate arăta un studiu mic</div>
+<h2>Cât de larg iese intervalul</h2>
+<p>Tabelele de mai jos nu sunt rezultate. Sunt calculate de pagină, cu aceeași funcție pe care o vei folosi în Modulul 4, pentru câteva situații alese ca exemplu.</p>
+<p><b>1. O singură proporție.</b> Dacă într-o condiție ar ieși, de exemplu, jumătate dintre răspunsuri în forma cerută, cât de larg ar fi intervalul ei?</p>
+<table class="res" id="t-prop"></table>
+<p><b>2. Cea mai mică diferență care iese clar.</b> Pe aceleași întrebări, în A și în B, o diferență iese clar când tot intervalul ei e de o parte a lui zero. Cât de mare trebuie să fie, cel puțin?</p>
+<table class="res" id="t-diff"></table>
+<p class="hint" id="t-note"></p>
+<p>Ce înseamnă pentru studiul tău: cu 10 întrebări ies clar doar diferențe mari, de aproximativ jumătate din numărul total de întrebări. Cu 20, intervalul de obicei se îngustează, dar o diferență de câteva întrebări tot poate rămâne neconcludentă. Un studiu mic poate arăta o diferență mare; o diferență mică o poate rata. De aceea „neconcludent” e un rezultat probabil, nu un eșec.</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<div class="kicker">Capcana de metodă</div>
+<h2>Oprirea când rezultatul arată bine</h2>
+<p>Înapoi la Mihai. Dacă ar fi continuat până la 20 de texte, iată ce ar fi văzut:</p>
+<span class="fict">Exemplu fictiv — nu o predicție a studiului tău</span>
+<table class="res">
+<thead><tr><th>După</th><th>B față de A</th></tr></thead>
+<tbody>
+<tr><td>5 texte</td><td>+2</td></tr>
+<tr><td>10 texte</td><td>+1</td></tr>
+<tr><td>15 texte</td><td>+4</td></tr>
+<tr><td>20 de texte</td><td>+2</td></tr>
+</tbody>
+</table>
+<p>O diferență numărată pe parcurs urcă și coboară, din cauza variației. În exemplu, scade de la +4 la +2; în altă serie ar putea crește. Dacă te uiți după fiecare pas și te oprești când rezultatul arată bine, riști să raportezi o fluctuație favorabilă: o diferență mai mare decât ai fi găsit la un număr fixat. Iar intervalul, calculat ca pentru un număr fixat dinainte, poate să nu mai prindă diferența reală atât de des cât anunță.</p>
+<p><b>Regula:</b> câte cazuri folosești scrii în plan înainte de prima conversație. Te oprești la acel număr, oricum ar arăta rezultatul pe parcurs. Dacă trebuie să te oprești mai devreme (de exemplu, aplicația trece la alt model), notezi o abatere și spui în raport.</p>
+<p class="hint">Regula reduce riscul de a raporta un vârf ales; nu îl elimină dacă, de exemplu, repeți studiul de mai multe ori și raportezi doar varianta care arată bine.</p>
+</section>
+
+<!-- 5 -->
+<section class="step" data-gate="cases">
+<div class="kicker">Exercițiu</div>
+<h2>Urmează planul?</h2>
+<p>Ai fixat în plan numărul de întrebări. Pentru fiecare situație, alege ce este.</p>
+<div id="cases"></div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<div class="kicker">Planul tău</div>
+<h2>Partea 3: câte întrebări</h2>
+<p><b>Pasul acesta e opțional.</b> Continui planul din lecțiile 1 și 2. Ce alegi aici rămâne doar în acest browser, pe acest dispozitiv.</p>
+<p id="locked" class="fb no" hidden>Planul e fixat; o schimbare de acum e o abatere. Alegerea de mai jos se poate doar citi.</p>
+<div class="pick" id="nchoose"></div>
+<div id="nview"></div>
+<h2 style="font-size:20px;margin-top:22px">Planul tău până acum</h2>
+<div class="reveal" id="sum"><div id="sum-rows"></div></div>
+</section>
+
+<!-- 7 -->
+<section class="step" data-gate="quiz">
+<div class="kicker">Verificare</div>
+<h2>Trei întrebări</h2>
+<div id="quiz"></div>
+</section>
+
+<!-- 8 -->
+<section class="step" id="end">
+<div class="kicker">Lecție terminată</div>
+<div class="score" id="score"></div>
+<p class="hint" id="score-note"></p>
+<h2>Pe scurt</h2>
+<ul>
+<li>Câte cazuri folosești se scrie în plan înainte de a strânge datele. Te oprești la acel număr, oricum ar arăta rezultatul pe parcurs.</li>
+<li>Intervalul de încredere arată plaja de diferențe compatibile cu datele. Dacă include zero, datele n-au decis; nu înseamnă „nicio diferență”.</li>
+<li>Cu 10–20 de întrebări, doar diferențele mari ies clar. „Neconcludent” e un rezultat probabil și se raportează întreg.</li>
+</ul>
+<h2>Ce ai produs</h2>
+<p>A treia parte a planului: numărul de întrebări al studiului tău, ales cu tabelul în față, înainte de a strânge datele.</p>
+<h2>Termenii lecției, în lexicon</h2>
+<div class="terms">
+<a href="https://ovidiuboticiu.github.io/lexicon-ai/termeni/sample-size.html" target="_blank" rel="noopener">Sample size<small>Mărimea eșantionului</small></a>
+<a href="https://ovidiuboticiu.github.io/lexicon-ai/termeni/confidence-interval.html" target="_blank" rel="noopener">Confidence interval<small>Interval de încredere</small></a>
+<a href="https://ovidiuboticiu.github.io/lexicon-ai/termeni/variance-noise.html" target="_blank" rel="noopener">Variance · noise<small>Varianță · zgomot</small></a>
+</div>
+<div class="next"><b>Urmează, în Laborator:</b> <a href="m3-lectia-4.html">lecția 4, „Regulile fixate dinainte”</a>.</div>
+</section>
+
+<div class="nav"><button class="btn ghost" id="prev" type="button">← Înapoi</button><a class="btn ghost" id="toc" href="index.html" hidden>Cuprins</a><span class="hint" id="gate"></span><button class="btn" id="next" type="button">Continuă →</button><a class="btn" id="nextLesson" hidden>Lecția următoare →</a></div>
+</main>
+<footer class="ss" data-ssv="4"><div class="ss-scrie"><p class="ss-q">Ai găsit o greșeală sau ai o întrebare?</p><button type="button" class="ss-btn" id="ssBtn" aria-expanded="false" aria-controls="ssForm" hidden>Scrie-mi</button></div><form id="ssForm" method="post" action="https://formspree.io/f/moewkepg" hidden><input type="hidden" name="pagina" value=""><input type="hidden" name="_subject" value="Lexiconul agenților AI"><label class="ss-cap" aria-hidden="true">Nu completa<input name="_gotcha" tabindex="-1" autocomplete="off"></label><label class="ss-lat">Mesajul tău<textarea name="mesaj" rows="5" required maxlength="5000"></textarea></label><label>Nume (opțional)<input name="nume" autocomplete="name" maxlength="120"></label><label>E-mail (opțional, dacă vrei răspuns)<input name="email" type="email" autocomplete="email" maxlength="200"></label><div class="ss-lat ss-tr"><button type="submit">Trimite mesajul</button><p>Mesajul ajunge la autor prin Formspree. Datele se folosesc doar pentru răspuns. Te rog să nu incluzi linkuri: formularul le blochează pe cele pe care le recunoaște. Pentru o sursă, scrie titlul ei.</p></div></form><p class="ss-stare" role="status" tabindex="-1"></p><p class="ss-nav"><a href="https://ovidiuboticiu.github.io/lexicon-ai/">Lexiconul agenților AI</a> · <a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/">AI pas cu pas</a> · <a href="https://ovidiuboticiu.github.io/laboratorul-ai/">Laboratorul AI</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/start.html">De unde începi?</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/cum-a-fost-facut.html">Cum a fost făcut</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/licenta.html">Licență</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/confidentialitate.html">Confidențialitate</a> · <a href="https://ovidiuboticiu.github.io/">Ovidiu Boticiu – experimente AI</a> · © Ovidiu Boticiu</p></footer>
+
+<script>
+(function(){
+  const steps=[...document.querySelectorAll('.step')],bar=document.getElementById('bar');
+  steps.forEach((s,k)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>go(k-i);bar.appendChild(b);});  // pașii parcurși se pot redeschide din bară
+  let i=0;const done={};let quizRight=0,caseRight=0;const caseWrong=[],quizWrong=[];
+  const KEY='lab-m3-l3';
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(Number.isInteger(s.step)&&s.step>0)i=Math.min(s.step,steps.length-1);}catch(e){}
+  let fin=false;try{fin=!!JSON.parse(localStorage.getItem(KEY)||'{}').done;}catch(e){}
+  let far=0;try{far=Math.min(+JSON.parse(localStorage.getItem(KEY)||'{}').far||0,steps.length-1);}catch(e){}
+  function save(){if(i===steps.length-1)fin=true;try{localStorage.setItem(KEY,JSON.stringify({step:i,far,done:fin,t:Date.now()}));}catch(e){}}  // done: lecția a fost terminată măcar o dată (pentru cuprins)
+  function gateOpen(){const g=steps[i].dataset.gate;return !g||done[g];}
+  function render(){
+    steps.forEach((s,k)=>s.classList.toggle('on',k===i));
+    far=Math.max(far,i);const n=steps.length;
+    [...bar.children].forEach((b,k)=>{b.className=k<=i?'done':k<=far?'seen':'';b.disabled=k===i||k>far;
+      b.setAttribute('aria-label',k===i?`Pasul ${k+1} din ${n}, pasul curent`:k>far?`Pasul ${k+1} din ${n}, neparcurs`:`Mergi la pasul ${k+1} din ${n}`);
+      if(k===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+    const last=i===steps.length-1,pv=document.getElementById('prev'),toc=document.getElementById('toc'),nl=document.getElementById('nextLesson');
+    pv.style.visibility=i?'visible':'hidden';pv.hidden=last;toc.hidden=!last;
+    // pe ultimul pas: „Cuprins” și, dacă există, lecția sau modulul următor (din legătura de la final)
+    const nxt=document.querySelector('#end .next a:not([href$="index.html"])');
+    nl.hidden=!(last&&nxt);if(nxt){nl.href=nxt.getAttribute('href');nl.textContent=nxt.getAttribute('href').startsWith('../')?'Modulul următor →':'Lecția următoare →';}
+    toc.classList.toggle('ghost',!!nxt);
+    const nx=document.getElementById('next');nx.hidden=i===steps.length-1;nx.disabled=!gateOpen();
+    document.getElementById('gate').textContent=gateOpen()?'':'Răspunde ca să continui';
+    save();
+  }
+  function go(d){i=Math.max(0,Math.min(steps.length-1,i+d));render();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+  document.getElementById('next').onclick=()=>go(1);
+  document.getElementById('prev').onclick=()=>go(-1);
+
+  // 1. alegerea de început: orice răspuns duce mai departe, după explicație
+  const hook=document.querySelector('[data-q="hook"]');
+  hook.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+    hook.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
+    if(b.dataset.ok!=='1')b.classList.add('wrong');
+    const fb=hook.nextElementSibling;fb.hidden=false;fb.className='fb '+(b.dataset.ok==='1'?'ok':'no');fb.textContent=b.dataset.fb;
+    fb.nextElementSibling.hidden=false;done.hook=true;render();
+  });
+
+  const OPTS=['Urmează planul','Decizie luată după date','Abatere, notată ca atare'];
+  const CASES=[
+    {q:'Ai fixat 10 întrebări. La a 10-a, intervalul diferenței cuprinde zero, așa că mai adaugi 10, ca să vezi dacă iese clar.',a:1,why:'Decizie luată după date: ai adăugat cazuri pentru că rezultatul nu arăta cum voiai. Tocmai asta face oprirea (sau continuarea) să depindă de rezultat. Raportezi rezultatul la 10, neconcludent.'},
+    {q:'Înainte de fixarea planului și de prima conversație, alegi 20 de întrebări în loc de 10, pentru că din tabelul lecției ai văzut că, la 10, doar diferențele foarte mari ies clar.',a:0,why:'Urmează planul: ai ales numărul înainte de a strânge datele, cu un motiv care nu ține de rezultat. Tabelul arată ce poate vedea studiul, nu ce va ieși.'},
+    {q:'La a 7-a conversație, aplicația trece la alt model. Te oprești, scrii în jurnal ce s-a întâmplat și nu combini cele două serii.',a:2,why:'Abatere, notată ca atare: oprirea nu vine din rezultat, ci dintr-o schimbare pe care n-o controlezi. O notezi cu data și o spui în raport, lângă planul fixat.'},
+    {q:'Ai fixat 20 de întrebări. La a 12-a întrebare, diferența pare mare, dar mergi mai departe până la 20, cum scrie în plan.',a:0,why:'Urmează planul: te oprești la numărul fixat, oricum ar arăta rezultatul pe parcurs. O diferență mare la jumătate poate scădea până la capăt.'}
+  ];
+  const QUIZ=[
+    {q:'Exemplu fictiv — nu o predicție a studiului tău. Compari două cereri de rezumat pe 10 texte. La 4 texte, ambele rezumate respectă limita de cuvinte; la 2, doar A; la 4, niciunul. Intervalul diferenței B − A merge de la −44 la +10 puncte. Ce poți spune?',o:['Cele două cereri dau aceeași proporție, fiindcă intervalul cuprinde zero.','Direcția nu e stabilită: datele sunt compatibile cu o scădere, cu zero și cu o creștere mică.','Proporția scade sigur, fiindcă intervalul se întinde mult mai departe sub zero decât deasupra.'],a:1,why:'Intervalul cuprinde zero, deci datele n-au decis direcția: sunt compatibile cu o scădere de până la aproximativ 44 de puncte, cu absența unei diferențe și cu o creștere de până la aproximativ 10. Nu spune „aceeași proporție”, iar faptul că se întinde mai mult sub zero nu face scăderea sigură: criteriul e tot intervalul.'},
+    {q:'De ce se alege numărul de cazuri înainte de prima conversație?',o:['Ca oprirea să nu depindă de cum arată rezultatul.','Ca să iasă un interval care nu cuprinde zero, oricare ar fi diferența.','Pentru că un număr mai mare de cazuri face orice rezultat sigur.'],a:0,why:'Un număr ales dinainte împiedică alegerea unui vârf. Nu garantează un interval fără zero și nu face rezultatul „sigur”: arată doar cât de larg e intervalul pentru numărul ales.'},
+    {q:'Ce se schimbă dacă treci de la 10 la 20 de întrebări în studiul ghidat?',o:['Rezultatul devine valabil pentru orice asistent și orice text, nu doar pentru cel din studiu.','Nimic important: numărul de întrebări nu schimbă intervalul, ci doar efortul.','De obicei intervalul se îngustează; rezultatul rămâne doar pentru aceste întrebări.'],a:2,why:'De obicei, mai multe întrebări îngustează intervalul, deci diferențe mai mici pot ieși uneori clar (tabelul din pasul 3); lățimea efectivă depinde de perechile observate. Nu lărgesc însă ce acoperă rezultatul: tot un asistent, un text, aceste întrebări, această perioadă.'}
+  ];
+
+  const host=document.getElementById('cases');let answered=0;
+  CASES.forEach((c,n)=>{
+    const box=document.createElement('div');box.className='case';
+    const q=document.createElement('p');q.className='q';q.textContent=(n+1)+'. '+c.q;box.appendChild(q);
+    const ps=document.createElement('div');ps.className='pills';
+    const fb=document.createElement('div');fb.className='fb';fb.hidden=true;
+    OPTS.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=o;
+      b.onclick=()=>{ps.querySelectorAll('.pill').forEach((x,j)=>{x.disabled=true;if(j===c.a)x.classList.add('right');});
+        if(k!==c.a){b.classList.add('wrong');caseWrong.push({q:c.q,me:o,ok:OPTS[c.a],why:c.why});}else caseRight++;fb.hidden=false;fb.className='fb '+(k===c.a?'ok':'no');fb.textContent=c.why;
+        if(++answered===CASES.length){done.cases=true;render();}};
+      ps.appendChild(b);});
+    box.append(ps,fb);host.appendChild(box);
+  });
+
+  const qh=document.getElementById('quiz');let qa=0;
+  QUIZ.forEach((c,n)=>{
+    const box=document.createElement('div');box.className='case';
+    const q=document.createElement('p');q.className='q';q.innerHTML='<b>'+(n+1)+'.</b> ';q.append(c.q);box.appendChild(q);
+    const ch=document.createElement('div');ch.className='choices';
+    const fb=document.createElement('div');fb.className='fb';fb.hidden=true;
+    c.o.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.className='choice';b.textContent=o;
+      b.onclick=()=>{ch.querySelectorAll('.choice').forEach((x,j)=>{x.disabled=true;if(j===c.a)x.classList.add('right');});
+        if(k!==c.a){b.classList.add('wrong');quizWrong.push({q:c.q,me:o,ok:c.o[c.a],why:c.why});}else quizRight++;fb.hidden=false;fb.className='fb '+(k===c.a?'ok':'no');fb.textContent=c.why;
+        if(++qa===QUIZ.length){done.quiz=true;
+          {const sc=document.getElementById('score');sc.textContent='';[['Exercițiul (cazurile):',caseRight,CASES.length,caseWrong],['Verificarea (întrebările):',quizRight,QUIZ.length,quizWrong]].forEach(([l,r,t,wr],x)=>{const d=document.createElement('p');d.className='sc-row';const b=document.createElement('b');b.textContent=l;const n=document.createElement('span');n.className='sc-num';n.textContent=r+' din '+t;const w=document.createElement('span');w.className='sc-val';w.append(n,' corecte');d.append(b,' ',w);sc.appendChild(d);if(!wr.length)return;const lab=wr.length===1?'vezi greșeala':'vezi cele '+wr.length+' greșeli';const tg=document.createElement('button');tg.type='button';tg.className='sc-more';tg.textContent=lab+' ▾';tg.setAttribute('aria-expanded','false');tg.setAttribute('aria-controls','sc-list-'+x);const ls=document.createElement('div');ls.className='sc-list';ls.id='sc-list-'+x;ls.hidden=true;wr.forEach(e=>{const it=document.createElement('div');it.className='sc-item';const q=document.createElement('p');q.className='q';q.textContent=e.q;const me=document.createElement('p');me.className='sc-me';me.textContent='Ai ales: '+e.me;const ok=document.createElement('p');ok.className='sc-ok';ok.textContent='Corect: '+e.ok;const why=document.createElement('p');why.className='sc-why';why.textContent=e.why;it.append(q,me,ok,why);ls.appendChild(it);});tg.onclick=()=>{ls.hidden=!ls.hidden;tg.setAttribute('aria-expanded',String(!ls.hidden));tg.textContent=(ls.hidden?lab+' ▾':'ascunde ▴');};const mw=document.createElement('span');mw.className='sc-link';mw.append(tg);d.append(mw);sc.appendChild(ls);});}
+          document.getElementById('score-note').textContent=quizRight+caseRight===QUIZ.length+CASES.length?'Ai înțeles ideile principale ale lecției.':'Merită recitite explicațiile pentru întrebările la care ai răspuns greșit: sunt exact ideile pe care se sprijină lecția următoare.';
+          render();}};
+      ch.appendChild(b);});
+    box.append(ch,fb);qh.appendChild(box);
+  });
+  // Calculul (Wilson; diferența pe date pereche, Newcombe metoda 10): copiat exact din tools/lab_stats.js.
+// LAB-STATS început
+const LabStats=(()=>{
+  const Z=1.959963984540054; // 95%
+  // Intervalul Wilson pentru o proporție x/n (Newcombe 1998, Stat Med 17(8):857–872, metoda 3).
+  function wilson(x,n){
+    if(!(n>0))return null;
+    const p=x/n,z2=Z*Z,den=1+z2/n,mid=(p+z2/(2*n))/den,half=Z*Math.sqrt(p*(1-p)/n+z2/(4*n*n))/den;
+    return {p,lo:Math.max(0,mid-half),hi:Math.min(1,mid+half)};
+  }
+  // Diferența pe date pereche, condiția 1 minus condiția 2, din cele patru numărători:
+  // a = da/da, b = da în 1 și nu în 2, c = nu în 1 și da în 2, d = nu/nu.
+  // Intervalul Newcombe pentru date pereche, metoda 10 (Stat Med 17(22):2635–2650): Wilson fără corecție, φ corectat.
+  // Verificat pe exemplul publicat (n=50: 20, 12, 2, 16 → 0,0562 … 0,3292; la fel în NCSS PASS și StatsDirect).
+  function paired(a,b,c,d){
+    const n=a+b+c+d;if(!(n>0))return null;
+    const x1=a+b,x2=a+c,p1=x1/n,p2=x2/n,diff=p1-p2;
+    const w1=wilson(x1,n),w2=wilson(x2,n);
+    const den=Math.sqrt((a+b)*(c+d)*(a+c)*(b+d));
+    // φ cu corecția lui Newcombe pentru metoda 10: dacă ad > bc, numărătorul devine max(ad − bc − n/2, 0).
+    const num=a*d-b*c,numC=num>0?Math.max(num-n/2,0):num;
+    const phi=den>0?numC/den:0;
+    const dl1=p1-w1.lo,du1=w1.hi-p1,dl2=p2-w2.lo,du2=w2.hi-p2;
+    const lo=diff-Math.sqrt(Math.max(0,dl1*dl1-2*phi*dl1*du2+du2*du2));
+    const hi=diff+Math.sqrt(Math.max(0,du1*du1-2*phi*du1*dl2+dl2*dl2));
+    return {n,p1,p2,diff,lo:Math.max(-1,lo),hi:Math.min(1,hi),changedDown:b,changedUp:c};
+  }
+  // Din perechi de note (true/false pentru „da”/„nu”, null pentru „neclar”) în cele două condiții, aceleași întrebări:
+  // scenariul „de jos” socotește neclarele din condiția 1 „nu” și pe cele din condiția 2 „da”; „de sus”, invers.
+  // Fără neclare, cele două scenarii coincid.
+  function scenarios(pairs){
+    const run=(u1,u2)=>{let a=0,b=0,c=0,d=0;
+      for(const [x,y] of pairs){const X=x===null?u1:x,Y=y===null?u2:y;
+        if(X&&Y)a++;else if(X)b++;else if(Y)c++;else d++;}
+      return Object.assign(paired(a,b,c,d)||{},{a,b,c,d});};
+    const unclear=pairs.filter(([x,y])=>x===null||y===null).length;
+    return {unclear,low:run(false,true),high:run(true,false)};
+  }
+  return {wilson,paired,scenarios,Z};
+})();
+// LAB-STATS sfârșit
+  // 3 și 6. tabelele „ce poate arăta un studiu mic”, calculate de pagină (nu sunt rezultate),
+  //    și partea 3 a planului (câte întrebări), în cheia comună lab-studiu.
+  {const SK='lab-studiu',$=id=>document.getElementById(id);
+   const de=n=>(n>0&&n%100===0||n%100>=20)?n+' de':String(n);
+   const pct=x=>Math.round(x*100);
+   const load=()=>{let s={};try{s=JSON.parse(localStorage.getItem(SK)||'{}');}catch(e){s={};}return (s&&typeof s==='object'&&!Array.isArray(s))?s:{};};
+   const put=s=>{try{localStorage.setItem(SK,JSON.stringify(s));}catch(e){}};
+   const str=v=>typeof v==='string'?v:'',obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+   const cell=(tag,t)=>{const c=document.createElement(tag);c.textContent=t;return c;};
+   const table=(el,head,rows)=>{el.textContent='';const th=document.createElement('thead'),tr=document.createElement('tr');head.forEach(h=>tr.appendChild(cell('th',h)));th.appendChild(tr);
+     const tb=document.createElement('tbody');rows.forEach(r=>{const x=document.createElement('tr');r.forEach(v=>x.appendChild(cell('td',v)));tb.appendChild(x);});el.append(th,tb);};
+   // cea mai mică diferență (întrebări schimbate într-un sens, cu `opp` schimbate în sens opus) cu tot intervalul de o parte a lui zero:
+   // întoarce [cel mai mic număr pentru care merge la unele împărțiri ale celorlalte întrebări, cel mai mic pentru care merge la toate]
+   const minDiff=(n,opp)=>{let some=null,all=null;for(let k=1;k+opp<=n;k++){const ok=[];for(let a=0;a+k+opp<=n;a++)ok.push(LabStats.paired(a,k,opp,n-a-k-opp).lo>0);
+       if(some===null&&ok.some(Boolean))some=k;if(all===null&&ok.every(Boolean))all=k;}return [some,all];};
+   const diffTxt=(n,opp)=>{const [s,a]=minDiff(n,opp);if(s===null)return 'nu iese clar, nici cu toate întrebările';
+     const k=s===a?String(s):s+'–'+a,p1=(s-opp)*100/n,p2=(a-opp)*100/n,pp=p1===p2?de(p1):p1+'–'+de(p2);
+     return opp?'cel puțin '+k+' într-un sens și '+opp+' în sens opus ('+(s+opp)+(s===a?'':'–'+(a+opp))+' în total): o diferență netă de '+pp+' puncte':'cel puțin '+k+' întrebări schimbate: o diferență de '+pp+' puncte';};
+   const propRows=n=>[0.5,0.7,0.9].map(p=>{const x=Math.round(p*n),w=LabStats.wilson(x,n);return [x+' din '+n+' ('+pct(x/n)+'%)','între '+pct(w.lo)+'% și '+pct(w.hi)+'%',de(pct(w.hi)-pct(w.lo))+' puncte'];});
+   const PH=['Dacă ar ieși','Intervalul de încredere de 95%','Lățimea'];
+   const DH=['Întrebări','Toate schimbările în același sens','Cu o schimbare în sens opus'];
+   const diffRow=n=>[String(n),diffTxt(n,0),diffTxt(n,1)];
+   table($('t-prop'),PH,[...propRows(10),...propRows(20)]);
+   table($('t-diff'),DH,[diffRow(10),diffRow(20)]);
+   $('t-note').textContent='Intervalul diferenței depinde și de cum se împart celelalte întrebări (la fel în A și în B: amândouă în forma cerută sau amândouă nu); de aceea apar două numere. Lățimea e calculată din capetele rotunjite afișate. Proporțiile sunt doar exemple, nu predicții.';
+   // partea 3 a planului
+   let S=load();const locked=obj(S.fixat);
+   const fixedNow=()=>{const f=load().fixat;return !!(f&&typeof f==='object'&&!Array.isArray(f));};
+   // altă filă a fixat planul între timp: pagina se reîncarcă și arată planul fixat, fără să scrie nimic
+   const stale=()=>{if(!locked&&fixedNow()){location.reload();return true;}return false;};
+   window.addEventListener('storage',e=>{if(e.key===SK)stale();});
+   const P=()=>obj(S.plan)?S.plan:{};
+   const NCH=[[10,'10 întrebări','Traseul implicit: 30 de conversații, cam 60–90 de minute. Ies clar doar diferențele mari.'],
+     [20,'20 de întrebări','60 de conversații, cam 2–3 ore, în mai multe sesiuni. De obicei, o estimare mai precisă.']];
+   const host=$('nchoose');
+   const view=()=>{const n=[10,20].includes(P().cazuri)?P().cazuri:null,v=$('nview');v.textContent='';
+     if(!n){const h=document.createElement('p');h.className='hint';h.textContent='Alege un număr ca să vezi ce poate arăta studiul tău. Nimic nu e salvat până nu alegi.';v.appendChild(h);return;}
+     const t1=document.createElement('table');t1.className='res';table(t1,PH,propRows(n));
+     const t2=document.createElement('table');t2.className='res';table(t2,DH,[diffRow(n)]);
+     const p=document.createElement('p');p.textContent='Pentru studiul tău, cu '+de(n)+' întrebări în fiecare condiție ('+de(3*n)+' conversații):';
+     const q=document.createElement('p');q.className='hint';q.textContent=(S.alegere&&S.alegere!=='ghidat')?'Calculul presupune trei condiții și aceleași întrebări în toate, ca în studiul ghidat; dacă studiul tău are două condiții, numărul de conversații e '+de(2*n)+'.':'Tabelele arată ce poate vedea studiul, nu ce va ieși.';
+     v.append(p,t1,t2,q);};
+   NCH.forEach(([n,t,d])=>{const b=document.createElement('button');b.type='button';b.className='choice';b.dataset.n=n;
+     const l=document.createElement('span');l.className='lbl';l.textContent=t;b.append(l,d);b.disabled=locked;
+     b.onclick=()=>{if(locked||stale())return;S=load();if(!obj(S.plan))S.plan={};S.plan.cazuri=n;if(!S.alegere)S.alegere='ghidat';S.t=Date.now();put(S);mark();view();summary();};
+     host.appendChild(b);});
+   const mark=()=>host.querySelectorAll('.choice').forEach(b=>b.classList.toggle('sel',Number(b.dataset.n)===P().cazuri));
+   const summary=()=>{
+     const cur=load(),Q=obj(cur.plan)?cur.plan:{},rows=[];
+     const names={ghidat:'Studiul ghidat',memorie:'Memoria',propriu:'Întrebarea mea'};
+     rows.push(['Studiul',names[cur.alegere]||'Studiul ghidat']);
+     [['Întrebarea','intrebare'],['Ipoteza','ipoteza'],['Ce numeri','ceNumeri']].forEach(([l,k])=>rows.push([l,str(Q[k]).trim()||'(necompletat, în lecția 1)']));
+     const cs=Array.isArray(Q.conditii)?Q.conditii.filter(obj):[];
+     if(cs.length)cs.forEach(c=>rows.push([str(c.nume).trim()||'Condiție',str(c.mesaj).trim()]));else rows.push(['Condițiile','(necompletat, în lecția 2)']);
+     const cp=obj(Q.comparatii)?Q.comparatii:{};
+     rows.push(['Comparația principală',str(cp.principala).trim()||'(necompletat, în lecția 2)']);
+     rows.push(['Câte întrebări',[10,20].includes(Q.cazuri)?String(Q.cazuri):'(necompletat)']);
+     const box=$('sum-rows');box.textContent='';
+     rows.forEach(([l,v])=>{const p=document.createElement('p');p.style.margin='0 0 8px';const b=document.createElement('b');b.textContent=l+': ';p.append(b,v);box.appendChild(p);});
+   };
+   $('locked').hidden=!locked;
+   mark();view();summary();
+  }
+
+  // la reluare, pașii cu exerciții se refac de la capăt
+  if(steps[i].dataset.gate||i===steps.length-1)i=0;
+  {const ci=steps.findIndex(s=>s.dataset.gate==='cases');if(ci>=0&&i>ci)i=ci;}  // scorul exercițiului se numără doar dacă e făcut în această sesiune
+  render();
+})();
+</script>
+<script>(function(){
+  var btn=document.getElementById('afBtn'),menu=document.getElementById('afMenu');if(!btn||!menu)return;
+  var d=document.documentElement,items=[].slice.call(menu.querySelectorAll('[data-af]'));
+  function get(k,def){try{return localStorage.getItem(k)||def;}catch(e){return def;}}
+  function set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  var cur={text:get('afisare-text','normal'),tema:get('afisare-tema',get('lexicon-theme','auto'))};
+  if(['auto','light','dark'].indexOf(cur.tema)<0)cur.tema='auto';if(['normal','mare','foarte-mare'].indexOf(cur.text)<0)cur.text='normal';
+  function apply(){
+    if(cur.tema==='light'||cur.tema==='dark')d.dataset.theme=cur.tema;else delete d.dataset.theme;
+    if(cur.text==='mare'||cur.text==='foarte-mare')d.dataset.text=cur.text;else delete d.dataset.text;
+    items.forEach(function(it){it.setAttribute('aria-checked',String(cur[it.dataset.af]===it.dataset.v));});
+    var t=menu.querySelector('[data-af="tema"][data-v="'+cur.tema+'"]')||menu.querySelector('[data-af="tema"]');
+    btn.querySelector('.af-ico').innerHTML=t.querySelector('.af-i').innerHTML;
+    var TX={normal:'normal',mare:'mare','foarte-mare':'foarte mare'},TM={auto:'automată',light:'luminoasă',dark:'întunecată'};
+    var lbl='Afișare: tema '+(TM[cur.tema]||'automată')+', text '+(TX[cur.text]||'normal');
+    btn.setAttribute('aria-label',lbl+'. Deschide meniul.');btn.title=lbl;
+  }
+  function open(){menu.hidden=false;btn.setAttribute('aria-expanded','true');
+    var on=menu.querySelector('[aria-checked="true"]')||items[0];on.focus();}
+  function close(back){menu.hidden=true;btn.setAttribute('aria-expanded','false');if(back)btn.focus();}
+  btn.addEventListener('click',function(){menu.hidden?open():close(false);});
+  items.forEach(function(it){it.addEventListener('click',function(){
+    cur[it.dataset.af]=it.dataset.v;
+    if(it.dataset.af==='tema'){set('afisare-tema',cur.tema);set('lexicon-theme',cur.tema);}else set('afisare-text',cur.text);
+    apply();it.focus();});});
+  menu.addEventListener('keydown',function(e){
+    var i=items.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault();close(true);}
+    else if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus();}
+    else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus();}
+    else if(e.key==='Home'){e.preventDefault();items[0].focus();}
+    else if(e.key==='End'){e.preventDefault();items[items.length-1].focus();}
+    else if(e.key==='Tab'){close(false);}
+  });
+  document.addEventListener('click',function(e){if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))close(false);});
+  apply();
+})();</script>
+<script>(function(){var f=document.getElementById('ssForm');if(!f)return;
+var b=document.getElementById('ssBtn'),st=document.querySelector('.ss-stare'),tr=f.querySelector('[type=submit]');
+function deschide(da,fo){f.hidden=!da;b.setAttribute('aria-expanded',da?'true':'false');b.textContent=da?'Închide':'Scrie-mi';if(da&&fo)f.mesaj.focus();}
+b.hidden=false;b.addEventListener('click',function(){st.textContent='';deschide(f.hidden,true);});
+var LINK=/\b[a-z][a-z0-9+.-]*:\/\/|\bwww\.|(^|[^\w@.\/-])([a-z0-9-]+\.)+([a-z]{2,}\/|(com|ro|net|org|info|biz|eu|ru|cn|xyz|top|shop|site|online|link|click|app)(?![\w-]))/i;
+function spune(t){st.textContent=t;st.focus({preventScroll:true});st.scrollIntoView({block:'nearest'});}
+f.addEventListener('submit',function(e){e.preventDefault();st.textContent='';
+  if(!f.mesaj.value.trim()){f.mesaj.value='';f.reportValidity();return;}
+  if(LINK.test(f.mesaj.value)||LINK.test(f.nume.value)){spune('Mesajul nu a plecat, pentru că pare să conțină un link. Din motive de siguranță, linkurile nu sunt primite: scrie, te rog, titlul paginii sau al articolului.');return;}
+  // Adresa paginii pleacă doar de pe site; din fișierele descărcate (file:, cadrele lecțiilor) pleacă doar titlul.
+  var t=document.title,web=/^https?:$/.test(location.protocol);f.pagina.value=web?t+' ('+location.href.split(/[?#]/)[0]+')':t+' (fișier descărcat)';f._subject.value='Lexicon, curs, Laborator: '+t;
+  var date=new FormData(f),er=(date.get('email')||'').trim(),cimp=f.querySelectorAll('textarea,input:not([type=hidden])');
+  cimp.forEach(function(x){x.readOnly=true;});tr.disabled=true;tr.textContent='Se trimite…';
+  var c=new AbortController(),tm=setTimeout(function(){c.abort();},20000);
+  fetch(f.action,{method:'POST',body:date,headers:{Accept:'application/json'},signal:c.signal}).then(function(r){
+    if(r.ok){f.reset();deschide(false);spune(er?'Mulțumesc, mesajul a ajuns. Primești răspuns pe e-mail.':'Mulțumesc, mesajul a ajuns.');}
+    else if(r.status===422)spune('Mesajul nu a plecat. Verifică adresa de e-mail și încearcă din nou.');
+    else spune('Mesajul nu a plecat. Textul tău a rămas aici; încearcă din nou puțin mai târziu.');
+  }).catch(function(x){spune(x&&x.name==='AbortError'?'Serviciul de mesaje nu răspunde. Textul tău a rămas aici; încearcă din nou puțin mai târziu.':'Mesajul nu a plecat. Verifică legătura la internet și încearcă din nou. Textul tău a rămas aici.');
+  }).then(function(){clearTimeout(tm);cimp.forEach(function(x){x.readOnly=false;});tr.disabled=false;tr.textContent='Trimite mesajul';});
+});})();</script>
+</body>
+</html>
+

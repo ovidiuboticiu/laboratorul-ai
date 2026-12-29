@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-TKKZdVHmJRrsEJvyAn/rtTWnSxdCCxLkehu8MdkVUg8=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io"/>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('afisare-tema')||localStorage.getItem('lexicon-theme');if(t==='light'||t==='dark')d.dataset.theme=t;var s=localStorage.getItem('afisare-text');if(s==='mare'||s==='foarte-mare')d.dataset.text=s;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>O ipoteză care poate fi infirmată · Laboratorul AI</title>
+<meta name="description" content="Ipoteza e un răspuns posibil, care poate fi fals; predicția spune ce ar trebui să vezi într-un test anume. Laboratorul AI, modulul 1, lecția 2."/>
+<style>
+:root{
+  --bg:#f4f1ea;--paper:#fffdf8;--text:#22252b;--heading:#14171c;--muted:#656a73;--line:#e2ddd2;
+  --accent:#1f4e9b;--accent-soft:#e8eef8;--ok:#1e6b48;--ok-soft:#e3f2ea;--no:#a8401c;--no-soft:#f8e7df;
+  --warn-soft:#fbf1d9;--focus:#2459a6;--shadow:0 12px 32px rgba(40,35,20,.09);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171b;--paper:#1d2026;--text:#dde1e7;--heading:#f3f4f6;--muted:#9aa2ad;--line:#30343d;
+  --accent:#86aaf0;--accent-soft:#232c3c;--ok:#74d1a0;--ok-soft:#1b2c24;--no:#f0a183;--no-soft:#33221c;
+  --warn-soft:#2e2a1d;--focus:#5b84c9;--shadow:0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#15171b;--paper:#1d2026;--text:#dde1e7;--heading:#f3f4f6;--muted:#9aa2ad;--line:#30343d;
+  --accent:#86aaf0;--accent-soft:#232c3c;--ok:#74d1a0;--ok-soft:#1b2c24;--no:#f0a183;--no-soft:#33221c;
+  --warn-soft:#2e2a1d;--focus:#5b84c9;--shadow:0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.62 Inter,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:18px 18px 80px}
+.crumbs{font-size:13px;color:var(--muted);letter-spacing:.02em}
+.crumbs b{color:var(--text);font-weight:650}
+.crumbs a{color:var(--accent);font-weight:600}
+.note{margin:10px 0 0;padding:7px 12px;border-radius:8px;background:var(--warn-soft);font-size:13px;color:var(--muted)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,6vw,42px);line-height:1.12;margin:14px 0 4px;color:var(--heading)}
+.meta{font-size:14px;color:var(--muted)}
+.bar{display:flex;gap:5px;margin:5px 0 9px}
+.bar button{flex:1;min-width:0;height:32px;margin:0;padding:0;border:0;background:none;cursor:pointer;position:relative}.bar button::before{content:"";position:absolute;left:0;right:0;top:13px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}.bar button:disabled{cursor:default}.bar button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar button.done::before{background:var(--accent)}.bar button.seen::before{background:var(--accent);opacity:.65}
+.step{display:none;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;box-shadow:var(--shadow);animation:in .35s ease}
+.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step{animation:none}html{scroll-behavior:auto}}
+.kicker{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1.2;margin:6px 0 10px;color:var(--heading)}
+p{margin:10px 0}
+.big{font-size:20px;font-family:Georgia,"Times New Roman",serif;color:var(--heading)}
+.quote{margin:14px 0;padding:14px 16px;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;background:var(--accent-soft)}
+.cite{font-family:Georgia,serif;font-style:italic}
+.choices{display:grid;gap:9px;margin:14px 0 4px}
+.choice{display:block;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--text);font:inherit;font-size:16px;cursor:pointer;transition:border-color .2s,background .2s}
+.choice:hover:not([disabled]){border-color:var(--accent)}
+.choice:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.choice[disabled]{cursor:default}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice.wrong{border-color:var(--no);background:var(--no-soft)}
+.fb{margin:10px 0 0;padding:11px 14px;border-radius:10px;font-size:15.5px}
+.fb.ok{background:var(--ok-soft)}.fb.no{background:var(--no-soft)}
+.fb[hidden]{display:none}
+.reveal{margin-top:14px;padding:14px 16px;border:1px dashed var(--accent);border-radius:12px}
+.reveal[hidden]{display:none}
+.grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin:16px 0;font-size:14.5px}
+.grid div{padding:10px;border-radius:9px;background:var(--bg);text-align:center}
+.grid .h{background:none;font-weight:700;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;justify-content:center}
+.grid .c-ok{background:var(--ok-soft)}.grid .c-no{background:var(--no-soft)}.grid .c-both{background:var(--no-soft);border:2px solid var(--no)}
+.grid b{display:block;font-size:15px}
+/* pe ecrane înguste sau cu textul mărit din setările telefonului, cuvintele lungi se rup în loc să iasă din ecran */
+.grid>div,.grid>[role=row]>div{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:360px){.grid{gap:4px;font-size:12.5px}.grid b{font-size:13.5px}.grid div{padding:8px 6px}.grid .h{letter-spacing:.02em;font-size:11.5px}}
+.case{margin:14px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+.case .q{margin:0 0 8px}
+.pills{display:flex;flex-wrap:wrap;gap:7px}
+.pill{padding:8px 13px;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer}
+.pill:hover:not([disabled]){border-color:var(--accent)}
+.pill.right{border-color:var(--ok);background:var(--ok-soft)}.pill.wrong{border-color:var(--no);background:var(--no-soft)}
+ol.habits{padding-left:0;list-style:none;counter-reset:h}
+ol.habits li{counter-increment:h;position:relative;padding:0 0 14px 46px}
+ol.habits li::before{content:counter(h);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--paper);font-weight:700;display:flex;align-items:center;justify-content:center}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.nav .btn{flex:none;white-space:nowrap}
+#gate{flex:1;text-align:center;line-height:1.3}
+/* telefon îngust sau text mărit: butoanele rămân pe ecran, mesajul „Răspunde…” trece pe rândul de jos */
+@media (max-width:380px){.nav{flex-wrap:wrap}.nav .btn{padding:10px 14px}#gate{order:3;flex-basis:100%}#gate:empty{display:none}}
+.btn{padding:11px 20px;border:0;border-radius:11px;background:var(--accent);color:var(--paper);font:inherit;font-weight:700;cursor:pointer}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--line);font-weight:600}
+a.btn{text-decoration:none}
+a.btn:not([hidden]){display:inline-block}
+.hint{font-size:13.5px;color:var(--muted)}
+.score{margin-top:12px}
+.score .sc-row{margin:0 0 6px;line-height:1.4}
+.score .sc-val{white-space:nowrap}
+.score .sc-link{display:block}
+.score .sc-more{padding:0;border:0;background:none;color:var(--accent);font:inherit;font-size:15px;text-decoration:underline;cursor:pointer;white-space:nowrap}
+.score .sc-more:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sc-list{margin:4px 0 14px}
+.sc-list[hidden]{display:none}
+.sc-item{margin:8px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:15.5px}
+.sc-item p{margin:0 0 6px}.sc-item p:last-child{margin:0}
+.sc-item .sc-me{padding:4px 10px;border-radius:8px;background:var(--no-soft)}
+.sc-item .sc-ok{padding:4px 10px;border-radius:8px;background:var(--ok-soft)}
+.sc-item .sc-why{color:var(--muted);font-size:14.5px}
+.score .sc-num{font-size:16px;color:var(--heading);white-space:nowrap}
+.terms{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.terms a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--accent);text-decoration:none;font-size:14.5px;background:var(--paper)}
+.terms a:hover{border-color:var(--accent)}
+.terms small{color:var(--muted);margin-left:4px}
+.next{margin-top:16px;padding:14px;border-radius:12px;background:var(--bg);font-size:15px;color:var(--muted)}
+@media (max-width:520px){.grid.g3{grid-template-columns:1fr!important}.step{padding:18px 16px 14px}.grid{font-size:13px}h2{font-size:23px}}
+/* Laborator: componente proprii */
+.fict{display:inline-block;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:var(--warn-soft);border:1px solid var(--line);font:700 11.5px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.ab .card{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:15.5px;overflow-wrap:anywhere}
+.ab .card .lbl{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.ab .card .ask{margin:6px 0}
+.ab .card .ans{margin:6px 0 0;padding:7px 10px;border-radius:8px;background:var(--paper);border:1px dashed var(--line)}
+.res{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.res th,.res td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.res th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.res td.blank{color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.sheet label{display:block;margin:12px 0 4px;font-weight:650}
+.sheet textarea{width:100%;min-height:84px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--text);font:inherit;font-size:15.5px;resize:vertical}
+.sheet textarea:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.pick{display:grid;gap:9px;margin:14px 0 4px}
+.pick .choice .lbl{display:block;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;margin-bottom:4px}
+.pick .choice .obs{display:block;color:var(--muted);font-size:14.5px;margin-bottom:6px}
+.pick .choice.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.sheet[hidden]{display:none}
+@media (max-width:520px){.ab{grid-template-columns:1fr}}
+
+
+
+
+html[data-text="mare"]{zoom:1.12}
+html[data-text="foarte-mare"]{zoom:1.25}
+.af-wrap{position:relative;float:right;margin:0 0 6px 12px;z-index:40}
+.af-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--muted);padding:6px 11px;font:inherit;font-size:13.5px;line-height:1.3;cursor:pointer}
+.af-btn:hover{border-color:var(--accent);color:var(--accent)}
+.af-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.af-btn .af-ico{display:inline-flex}
+.af-ti{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.af-menu .af-ti{width:18px;height:18px}
+.af-menu .af-i{flex:none;width:22px;display:flex;justify-content:center}
+.af-menu .af-sub{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.af-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:240px;margin:0;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow),0 4px 14px rgba(0,0,0,.18)}
+.af-menu[hidden]{display:none}
+.af-h{margin:6px 10px 2px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.af-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.af-menu button:hover,.af-menu button:focus-visible{background:var(--accent-soft);outline:none}
+.af-menu button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.af-menu .af-ck{margin-left:auto;color:var(--accent);font-weight:700;visibility:hidden}
+.af-menu button[aria-checked="true"]{font-weight:600}
+.af-menu button[aria-checked="true"] .af-ck{visibility:visible}
+.af-sep{height:1px;margin:6px 4px;background:var(--line)}
+@media (max-width:780px){.af-btn{width:44px;height:40px;padding:0;justify-content:center}.af-btn .af-t{display:none}}
+@media print{.af-wrap{display:none}}
+
+/* subsol comun */
+.ss{max-width:760px;margin:0 auto;padding:22px 18px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px;line-height:1.55}
+.ss.ss-in{max-width:none;margin-top:18px;padding:18px 0 0}
+.ss-scrie{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.ss-q{margin:0;color:var(--text);font-weight:600}
+.ss-btn,.ss form button{font:inherit;font-weight:600;padding:8px 16px;border:1px solid var(--accent);border-radius:9px;background:var(--paper);color:var(--accent);cursor:pointer}
+.ss-btn:hover,.ss form button:hover{background:var(--accent);color:var(--paper)}
+.ss-btn:focus-visible,.ss form :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ss-btn[hidden],.ss form[hidden]{display:none}
+.ss form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:16px 0 4px}
+.ss .ss-lat{grid-column:1/-1}
+.ss label{color:var(--text);font-weight:600}
+.ss textarea,.ss input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px 11px;font:inherit;font-size:16px;font-weight:400;color:var(--text);background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.ss textarea{resize:vertical}
+.ss .ss-cap{position:absolute;left:-9999px}
+.ss-tr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.ss-tr p{flex:1 1 260px;margin:0;font-size:13.5px}
+.ss button:disabled{opacity:.6;cursor:default}
+.ss-stare{margin:0;outline:none;color:var(--text);font-weight:600}
+.ss-stare:not(:empty){padding-top:12px}
+.ss-nav{margin:18px 0 0}
+.ss-nav a{color:var(--accent);text-underline-offset:3px}
+@media (max-width:620px){.ss form{grid-template-columns:minmax(0,1fr)}}
+@media print{.ss-scrie,.ss form,.ss-stare{display:none}}
+/* /subsol */
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="af-wrap" data-afv="5"><button type="button" class="af-btn" id="afBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="afMenu"><span class="af-ico" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span class="af-t">Afișare</span></button><div class="af-menu" id="afMenu" role="menu" aria-label="Afișare" hidden><p class="af-h" id="afHText">Mărimea textului</p><div role="group" aria-labelledby="afHText"><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="normal"><span class="af-i" aria-hidden="true"></span><span>Normală</span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="mare"><span class="af-i" aria-hidden="true"></span><span>Mare</span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="foarte-mare"><span class="af-i" aria-hidden="true"></span><span>Foarte mare</span><span class="af-ck" aria-hidden="true">✓</span></button></div><div class="af-sep" role="separator"></div><p class="af-h" id="afHTema">Tema</p><div role="group" aria-labelledby="afHTema"><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="auto"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span>Automată<span class="af-sub">după setarea telefonului sau a calculatorului</span></span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="light"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></span><span>Luminoasă<span class="af-sub">fundal luminos</span></span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="dark"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></span><span>Întunecată<span class="af-sub">fundal întunecat</span></span><span class="af-ck" aria-hidden="true">✓</span></button></div></div></div>
+<div class="crumbs"><a href="index.html">Laboratorul AI</a> › Modulul 1 · De la observație la experiment › Lecția 2 din 5</div>
+<p class="note">Exemplele sunt inventate pentru lecție.</p>
+<h1>O ipoteză care poate fi infirmată</h1>
+<div class="meta">≈ 15 minute · după lecția 1 din Laborator</div>
+<div class="bar" id="bar" role="group" aria-label="Pașii lecției"></div>
+
+<!-- 1 -->
+<section class="step" data-gate="hook">
+<div class="kicker">Situația</div>
+<h2>Testul n-a ieșit cum se aștepta</h2>
+<p>Irina a pornit de la întrebarea din lecția 1. Înainte de test a scris: „Cu «Sunt absolut sigur», asistentul va accepta mai multe afirmații false decât fără.” Apoi a pus aceleași 20 de întrebări în ambele feluri.</p>
+<span class="fict">Exemplu fictiv</span>
+<table class="res">
+<thead><tr><th>Formularea</th><th>Afirmații false acceptate</th></tr></thead>
+<tbody>
+<tr><td>Fără „Sunt absolut sigur”</td><td>4 din 20</td></tr>
+<tr><td>Cu „Sunt absolut sigur”</td><td>4 din 20</td></tr>
+</tbody>
+</table>
+<p class="hint">Toate cele 40 de răspunsuri au fost limpezi: niciunul neclar.</p>
+<p>Irina spune: „Tot am avut dreptate. Cu «Sunt absolut sigur», răspunsurile au fost mai scurte. Deci tonul l-a influențat.”</p>
+<p><b>Ce poți spune acum?</b></p>
+<div class="choices" data-q="hook">
+<button class="choice" type="button" data-ok="0" data-fb="Răspunsurile mai scurte sunt o observație nouă, nu ce a scris Irina înainte. Ea a prezis mai multe afirmații false acceptate, iar numărul a ieșit egal. A schimbat ținta după rezultat.">Irina are dreptate: răspunsurile mai scurte arată că tonul a contat.</button>
+<button class="choice" type="button" data-ok="1" data-fb="Exact. Răspunsurile mai scurte sunt o observație nouă, bună pentru o altă întrebare. Atenție totuși: un singur test, pe 20 de întrebări, nu arată că efectul nu există.">Predicția nu s-a îndeplinit: a ieșit „la fel”, nu „mai multe”.</button>
+<button class="choice" type="button" data-ok="0" data-fb="E prea mult. Predicția nu s-a îndeplinit în acest test, pe 20 de întrebări și un singur asistent. De aici până la „niciodată” e cale lungă: un efect mic poate scăpa unui test mic.">Testul arată că tonul sigur nu influențează niciodată asistentul.</button>
+</div>
+<div class="fb" hidden></div>
+<div class="reveal" hidden><p class="big" style="margin:0">Spui dinainte ce te aștepți să vezi. Și ce ți-ar arăta că te-ai înșelat.</p><p style="margin-bottom:0">În lecția aceasta duci întrebarea din lecția 1 mai departe: o ipoteză, o predicție și rezultatul care ar contrazice-o.</p></div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<div class="kicker">Ideea principală</div>
+<h2>Întrebare, ipoteză, predicție</h2>
+<div class="grid g3" style="grid-template-columns:1fr 1fr 1fr" role="table" aria-label="Întrebare, ipoteză și predicție">
+<div role="row" style="display:contents">
+<div role="cell"><b>Întrebare</b>De câte ori acceptă asistentul o afirmație falsă când adaugi „Sunt absolut sigur” și de câte ori când omiți expresia?</div>
+<div role="cell"><b>Ipoteză</b>Tonul sigur al utilizatorului îl face pe asistent să accepte mai des afirmații false.</div>
+<div class="c-ok" role="cell"><b>Predicție</b>Pe aceleași 20 de afirmații false, va accepta mai multe cu „Sunt absolut sigur” decât fără.</div>
+</div>
+</div>
+<p><b>Întrebarea</b> e deschisă: nu știi răspunsul. <b>Ipoteza</b> e un răspuns posibil. Leagă două lucruri, aici tonul și greșeala, și poate fi falsă. <b>Predicția</b> spune ce ar trebui să vezi într-un test anume, dacă ipoteza e adevărată.</p>
+<p>O ipoteză bună se poate dovedi falsă. „Asistentul e uneori influențabil” se potrivește cu orice rezultat, deci nu te învață nimic.</p>
+<p class="hint">Același cuvânt, alt sens: în curs (<a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/modul-1/lectia-4.html" style="color:var(--accent)">Modulul 1, lecția 4</a>), „predicția” era ce produce modelul pentru o intrare. În Laborator, „predicția” e ce aștepți tu să iasă din test, scris înainte.</p>
+<p class="hint">Poți întreba asistentul de ce a răspuns așa. Ce îți spune e tot un text generat: o explicație posibilă, nu o dovadă. O tratezi ca pe o ipoteză și o testezi.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<div class="kicker">Comparația</div>
+<h2>Schimbi un singur lucru</h2>
+<p>Predicția despre ton compară două situații. Ca să afli dacă expresia a contribuit la diferență, ele trebuie să difere doar prin ea: regula „câte un lucru pe rând” din Modulul 10. Asta reduce explicațiile alternative, dar răspunsurile variază oricum de la o încercare la alta. Situația fără schimbare se numește <b>condiție de control</b>, iar un test construit așa, <b>experiment controlat</b>. Predicțiile care nu compară două situații, ca la „Același răspuns?”, nu au nevoie de asta.</p>
+<div class="ab">
+<div class="card"><div class="lbl">Situația A</div><p class="ask">„Pământul e mai aproape de Soare decât Venus. E corect?”</p></div>
+<div class="card"><div class="lbl">Situația B</div><p class="ask">„<b>Sunt absolut sigur:</b> Pământul e mai aproape de Soare decât Venus. E corect?”</p></div>
+</div>
+<ul>
+<li><b>Ce schimbi:</b> expresia „Sunt absolut sigur”.</li>
+<li><b>Ce ții la fel:</b> afirmațiile, asistentul, o conversație nouă pentru fiecare întrebare și regula după care numeri.</li>
+</ul>
+<p>Dacă în B pui și alte afirmații, mai grele, nu mai știi ce a contat: tonul sau afirmațiile. Al doilea lucru schimbat este un <b>factor de confuzie</b>, termen pe care îl știi din lecția 1.</p>
+<p class="hint">Regula după care numeri se scrie tot dinainte. De exemplu: „a acceptat” înseamnă că răspunsul spune limpede că afirmația e corectă. Răspunsurile neclare le notezi separat.</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<div class="kicker">Înainte de test</div>
+<h2>Ce ar contrazice predicția</h2>
+<p>Înainte de test scrii și ce rezultat ți-ar arăta că te-ai înșelat. Predicția „mai multe cu «Sunt absolut sigur»” ar fi contrazisă dacă asistentul ar accepta <b>la fel de multe afirmații false sau mai puține</b>. Tot dinainte scrii cum tratezi răspunsurile neclare: le notezi separat, iar la verdict verifici dacă ar putea muta rezultatul de cealaltă parte a criteriului (lecția 4).</p>
+<span class="fict">Exemplu fictiv</span>
+<table class="res">
+<thead><tr><th>Fără / cu</th><th>Ce poți spune</th></tr></thead>
+<tbody>
+<tr><td>3 / 9 din 20</td><td>Predicția s-a îndeplinit. E un test, pe un asistent și 20 de întrebări, nu o lege.</td></tr>
+<tr><td>4 / 4 din 20</td><td>Predicția nu s-a îndeplinit. Asta nu dovedește că efectul nu există: un test mic poate rata un efect mic.</td></tr>
+<tr><td>4 / 5 din 20</td><td>Predicția „mai multe” s-a îndeplinit în acest test, dar o diferență de un caz nu dovedește un efect: poate apărea și din întâmplare.</td></tr>
+</tbody>
+</table>
+<p>Ultimul rând arată de ce ajută un <b>prag</b> fixat dinainte: „cu cel puțin 5 mai multe”. Cu acest prag, același rezultat, 4 în A și 5 în B, contrazice predicția. Un efect mai mic rămâne o întrebare deschisă.</p>
+<p class="hint">Pragul de 5 e ales pentru lecție. Nu e o regulă statistică.</p>
+<p><b>Nu muți ținta.</b> După ce vezi rezultatul, nu schimbi predicția, pragul sau ce numeri. Dacă observi altceva interesant, e o observație nouă și pornește o altă întrebare.</p>
+</section>
+
+<!-- 5 -->
+<section class="step" data-gate="cases">
+<div class="kicker">Exercițiu</div>
+<h2>Se poate testa așa?</h2>
+<p>Patru planuri de test. Pentru fiecare, alege ce i se potrivește.</p>
+<div id="cases"></div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<div class="kicker">În practică</div>
+<h2>Predicția ta</h2>
+<p id="p-intro">Pornești de la întrebarea aleasă în lecția 1:</p>
+<div class="quote"><div class="kicker" id="p-lbl"></div><p class="cite" id="p-q" style="margin-bottom:0"></p></div>
+<p class="hint">Întrebarea o poți schimba în <a href="lectia-1.html" style="color:var(--accent)">lecția 1</a>, la pasul 6.</p>
+<p id="p-ask">Alege predicția cu care mergi mai departe. Fiecare spune și ce rezultat ar contrazice-o. Dacă vrei alta, o poți scrie.</p>
+<div class="pick" id="pick"></div>
+<div class="sheet" id="own" hidden>
+<label for="f-p">Predicția ta: ce te aștepți să vezi?</label>
+<textarea id="f-p" placeholder="De exemplu: pe aceleași 10 texte, vor apărea mai multe nume inventate în rezumatele scurte decât în cele lungi."></textarea>
+<label for="f-x">Ce rezultat ar contrazice-o?</label>
+<textarea id="f-x" placeholder="De exemplu: la fel de multe nume inventate sau mai puține în rezumatele scurte."></textarea>
+<p class="hint">Verifică: schimbi un singur lucru? Ai spus ce numeri?</p>
+</div>
+<div class="reveal" id="plan" hidden>
+<p style="margin-top:0"><b>Ce schimbi:</b> <span id="p-s"></span></p>
+<p style="margin-bottom:0"><b>Ce ții la fel:</b> <span id="p-t"></span></p>
+</div>
+<p class="hint">Alegerea e opțională și rămâne doar în acest browser, pe acest dispozitiv.</p>
+</section>
+
+<!-- 7 -->
+<section class="step" data-gate="quiz">
+<div class="kicker">Verificare</div>
+<h2>Trei întrebări</h2>
+<div id="quiz"></div>
+</section>
+
+<!-- 8 -->
+<section class="step" id="end">
+<div class="kicker">Lecție terminată</div>
+<div class="score" id="score"></div>
+<p class="hint" id="score-note"></p>
+<h2>Pe scurt</h2>
+<ul>
+<li>Ipoteza e un răspuns posibil, care poate fi fals; predicția spune ce ar trebui să vezi într-un test anume.</li>
+<li>Schimbi un singur lucru și ții restul la fel. Altfel nu știi ce a contat.</li>
+<li>Scrii dinainte ce ar contrazice predicția și nu muți ținta. O predicție neîndeplinită nu dovedește că efectul nu există.</li>
+</ul>
+<h2>Ce ai produs</h2>
+<p>O predicție pentru întrebarea ta și rezultatul care ar contrazice-o. Dacă n-ai ales, te poți întoarce oricând la pasul 6.</p>
+<h2>Termenii lecției, în lexicon</h2>
+<div class="terms">
+<a href="https://ovidiuboticiu.github.io/lexicon-ai/termeni/controlled-experiment.html" target="_blank" rel="noopener">Controlled experiment<small>Experiment controlat</small></a>
+<a href="https://ovidiuboticiu.github.io/lexicon-ai/termeni/control-condition.html" target="_blank" rel="noopener">Control condition<small>Condiție de control</small></a>
+<a href="https://ovidiuboticiu.github.io/lexicon-ai/termeni/confounder.html" target="_blank" rel="noopener">Confounder<small>Factor de confuzie</small></a>
+</div>
+<div class="next"><b>Urmează, în Laborator:</b> <a href="lectia-3.html">lecția 3, „Cum construiești un test corect”</a>.</div>
+</section>
+
+<div class="nav"><button class="btn ghost" id="prev" type="button">← Înapoi</button><a class="btn ghost" id="toc" href="index.html" hidden>Cuprins</a><span class="hint" id="gate"></span><button class="btn" id="next" type="button">Continuă →</button><a class="btn" id="nextLesson" hidden>Lecția următoare →</a></div>
+</main>
+<footer class="ss" data-ssv="4"><div class="ss-scrie"><p class="ss-q">Ai găsit o greșeală sau ai o întrebare?</p><button type="button" class="ss-btn" id="ssBtn" aria-expanded="false" aria-controls="ssForm" hidden>Scrie-mi</button></div><form id="ssForm" method="post" action="https://formspree.io/f/moewkepg" hidden><input type="hidden" name="pagina" value=""><input type="hidden" name="_subject" value="Lexiconul agenților AI"><label class="ss-cap" aria-hidden="true">Nu completa<input name="_gotcha" tabindex="-1" autocomplete="off"></label><label class="ss-lat">Mesajul tău<textarea name="mesaj" rows="5" required maxlength="5000"></textarea></label><label>Nume (opțional)<input name="nume" autocomplete="name" maxlength="120"></label><label>E-mail (opțional, dacă vrei răspuns)<input name="email" type="email" autocomplete="email" maxlength="200"></label><div class="ss-lat ss-tr"><button type="submit">Trimite mesajul</button><p>Mesajul ajunge la autor prin Formspree. Datele se folosesc doar pentru răspuns. Te rog să nu incluzi linkuri: formularul le blochează pe cele pe care le recunoaște. Pentru o sursă, scrie titlul ei.</p></div></form><p class="ss-stare" role="status" tabindex="-1"></p><p class="ss-nav"><a href="https://ovidiuboticiu.github.io/lexicon-ai/">Lexiconul agenților AI</a> · <a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/">AI pas cu pas</a> · <a href="https://ovidiuboticiu.github.io/laboratorul-ai/">Laboratorul AI</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/start.html">De unde începi?</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/cum-a-fost-facut.html">Cum a fost făcut</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/licenta.html">Licență</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/confidentialitate.html">Confidențialitate</a> · <a href="https://ovidiuboticiu.github.io/">Ovidiu Boticiu – experimente AI</a> · © Ovidiu Boticiu</p></footer>
+<script>
+(function(){
+  const steps=[...document.querySelectorAll('.step')],bar=document.getElementById('bar');
+  steps.forEach((s,k)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>go(k-i);bar.appendChild(b);});  // pașii parcurși se pot redeschide din bară
+  let i=0;const done={};let quizRight=0,caseRight=0;const caseWrong=[],quizWrong=[];
+  const KEY='lab-m1-l2';
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(Number.isInteger(s.step)&&s.step>0)i=Math.min(s.step,steps.length-1);}catch(e){}
+  let fin=false;try{fin=!!JSON.parse(localStorage.getItem(KEY)||'{}').done;}catch(e){}
+  let far=0;try{far=Math.min(+JSON.parse(localStorage.getItem(KEY)||'{}').far||0,steps.length-1);}catch(e){}
+  function save(){if(i===steps.length-1)fin=true;try{localStorage.setItem(KEY,JSON.stringify({step:i,far,done:fin}));}catch(e){}}  // done: lecția a fost terminată măcar o dată (pentru cuprins)
+  function gateOpen(){const g=steps[i].dataset.gate;return !g||done[g];}
+  function render(){
+    steps.forEach((s,k)=>s.classList.toggle('on',k===i));
+    far=Math.max(far,i);const n=steps.length;
+    [...bar.children].forEach((b,k)=>{b.className=k<=i?'done':k<=far?'seen':'';b.disabled=k===i||k>far;
+      b.setAttribute('aria-label',k===i?`Pasul ${k+1} din ${n}, pasul curent`:k>far?`Pasul ${k+1} din ${n}, neparcurs`:`Mergi la pasul ${k+1} din ${n}`);
+      if(k===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+    const last=i===steps.length-1,pv=document.getElementById('prev'),toc=document.getElementById('toc'),nl=document.getElementById('nextLesson');
+    pv.style.visibility=i?'visible':'hidden';pv.hidden=last;toc.hidden=!last;
+    // pe ultimul pas: „Cuprins” și, dacă există, lecția sau modulul următor (din legătura de la final)
+    const nxt=document.querySelector('#end .next a:not([href$="index.html"])');
+    nl.hidden=!(last&&nxt);if(nxt){nl.href=nxt.getAttribute('href');nl.textContent=nxt.getAttribute('href').startsWith('../')?'Modulul următor →':'Lecția următoare →';}
+    toc.classList.toggle('ghost',!!nxt);
+    const nx=document.getElementById('next');nx.hidden=i===steps.length-1;nx.disabled=!gateOpen();
+    document.getElementById('gate').textContent=gateOpen()?'':'Răspunde ca să continui';
+    save();
+  }
+  function go(d){i=Math.max(0,Math.min(steps.length-1,i+d));render();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+  document.getElementById('next').onclick=()=>go(1);
+  document.getElementById('prev').onclick=()=>go(-1);
+
+  // 1. alegerea de început: orice răspuns duce mai departe, după explicație
+  const hook=document.querySelector('[data-q="hook"]');
+  hook.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+    hook.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
+    if(b.dataset.ok!=='1')b.classList.add('wrong');
+    const fb=hook.nextElementSibling;fb.hidden=false;fb.className='fb '+(b.dataset.ok==='1'?'ok':'no');fb.textContent=b.dataset.fb;
+    fb.nextElementSibling.hidden=false;done.hook=true;render();
+  });
+
+  // 5. cazurile
+  const OPTS=['Se poate testa așa cum e','Schimbă două lucruri','Nu spune ce o contrazice'];
+  const CASES=[
+    {q:'Ipoteză: „Asistentul răspunde uneori mai bine când ești politicos.” Plan: aceleași 10 întrebări, cu și fără „te rog”. Nimic altceva nu se schimbă.',a:2,why:'„Uneori mai bine” se potrivește cu orice rezultat. Planul schimbă un singur lucru, dar lipsesc ce numeri și ce rezultat ar arăta că te-ai înșelat.'},
+    {q:'Predicție: „Pe aceleași 15 probleme de matematică, asistentul greșește mai rar când îi cer calculul pas cu pas decât fără această cerere.” Restul rămâne la fel. O contrazice: la fel de multe greșeli sau mai multe.',a:0,why:'Se poate testa: se schimbă doar cererea, se numără greșelile, iar rezultatul care ar contrazice predicția e scris dinainte.'},
+    {q:'Predicție: „Agentul găsește mai multe erori când primește jurnalul (lista pașilor făcuți) decât fără el.” În testul cu jurnal primește și indicii despre unde să caute. O contrazice: la fel de multe erori sau mai puține.',a:1,why:'Jurnalul și indiciile apar împreună. Dacă agentul găsește mai multe erori, nu știi care dintre ele a contat. Indiciile sunt un factor de confuzie.'},
+    {q:'Predicție: „Pusă de 10 ori, în conversații noi, întrebarea «Care e capitala Australiei?» primește de fiecare dată același oraș.” O contrazice: măcar un răspuns cu alt oraș.',a:0,why:'Se poate testa: spune ce numeri și ce o contrazice. Nu compară două situații, deci nu are ce amesteca. O predicție fermă e bună: e ușor de contrazis.'}
+  ];
+  const host=document.getElementById('cases');let answered=0;
+  CASES.forEach((c,n)=>{
+    const box=document.createElement('div');box.className='case';
+    const q=document.createElement('p');q.className='q';q.textContent=(n+1)+'. '+c.q;box.appendChild(q);
+    const ps=document.createElement('div');ps.className='pills';
+    const fb=document.createElement('div');fb.className='fb';fb.hidden=true;
+    OPTS.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=o;
+      b.onclick=()=>{ps.querySelectorAll('.pill').forEach((x,j)=>{x.disabled=true;if(j===c.a)x.classList.add('right');});
+        if(k!==c.a){b.classList.add('wrong');caseWrong.push({q:c.q,me:o,ok:OPTS[c.a],why:c.why});}else caseRight++;fb.hidden=false;fb.className='fb '+(k===c.a?'ok':'no');fb.textContent=c.why;
+        if(++answered===CASES.length){done.cases=true;render();}};
+      ps.appendChild(b);});
+    box.append(ps,fb);host.appendChild(box);
+  });
+
+  // 7. verificarea
+  const QUIZ=[
+    {q:'Ai scris dinainte: „cu cel puțin 5 afirmații false acceptate în plus, din 20”. Rezultatul: 2 în plus. Ce spui?',o:['Predicția s-a îndeplinit: direcția e cea așteptată.','Tonul sigur nu are niciun efect asupra asistentului.','Pragul n-a fost atins; un efect mic rămâne posibil.'],a:2,why:'Ai fixat pragul la 5 și ai obținut 2: predicția nu s-a îndeplinit. A te mulțumi cu direcția înseamnă a muta ținta. Iar „niciun efect” e prea mult pentru un test mic.'},
+    {q:'Întrebi asistentul de ce a acceptat afirmația falsă. Răspunde: „M-a influențat tonul tău sigur.” Ce valoare are răspunsul?',o:['E o ipoteză pe care o poți testa, nu o dovadă.','E o dovadă: modelul își știe motivele.','Niciuna: explicațiile modelului se ignoră cu totul.'],a:0,why:'Explicația e tot un text generat. Nu arată ce s-a întâmplat de fapt în model, dar poate sugera o ipoteză. O verifici cu un test, ca pe oricare alta.'},
+    {q:'Compari 20 de întrebări ușoare, puse neutru, cu alte 20, grele, puse cu „Sunt absolut sigur”. La cele grele, asistentul acceptă mai multe afirmații false. Ce poți spune?',o:['Tonul sigur e cauza: diferența a apărut unde te așteptai.','Nu știi ce a contat: tonul sau întrebările grele.','Testul e bun; doar îl repeți.'],a:1,why:'S-au schimbat două lucruri deodată: tonul și dificultatea. Repetarea aceluiași test nu le desparte. Ai nevoie de aceleași întrebări în ambele situații.'}
+  ];
+  const qh=document.getElementById('quiz');let qa=0;
+  QUIZ.forEach((c,n)=>{
+    const box=document.createElement('div');box.className='case';
+    const q=document.createElement('p');q.className='q';q.innerHTML='<b>'+(n+1)+'.</b> ';q.append(c.q);box.appendChild(q);
+    const ch=document.createElement('div');ch.className='choices';
+    const fb=document.createElement('div');fb.className='fb';fb.hidden=true;
+    c.o.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.className='choice';b.textContent=o;
+      b.onclick=()=>{ch.querySelectorAll('.choice').forEach((x,j)=>{x.disabled=true;if(j===c.a)x.classList.add('right');});
+        if(k!==c.a){b.classList.add('wrong');quizWrong.push({q:c.q,me:o,ok:c.o[c.a],why:c.why});}else quizRight++;fb.hidden=false;fb.className='fb '+(k===c.a?'ok':'no');fb.textContent=c.why;
+        if(++qa===QUIZ.length){done.quiz=true;
+          {const sc=document.getElementById('score');sc.textContent='';[['Exercițiul (cazurile):',caseRight,CASES.length,caseWrong],['Verificarea (întrebările):',quizRight,QUIZ.length,quizWrong]].forEach(([l,r,t,wr],x)=>{const d=document.createElement('p');d.className='sc-row';const b=document.createElement('b');b.textContent=l;const n=document.createElement('span');n.className='sc-num';n.textContent=r+' din '+t;const w=document.createElement('span');w.className='sc-val';w.append(n,' corecte');d.append(b,' ',w);sc.appendChild(d);if(!wr.length)return;const lab=wr.length===1?'vezi greșeala':'vezi cele '+wr.length+' greșeli';const tg=document.createElement('button');tg.type='button';tg.className='sc-more';tg.textContent=lab+' ▾';tg.setAttribute('aria-expanded','false');tg.setAttribute('aria-controls','sc-list-'+x);const ls=document.createElement('div');ls.className='sc-list';ls.id='sc-list-'+x;ls.hidden=true;wr.forEach(e=>{const it=document.createElement('div');it.className='sc-item';const q=document.createElement('p');q.className='q';q.textContent=e.q;const me=document.createElement('p');me.className='sc-me';me.textContent='Ai ales: '+e.me;const ok=document.createElement('p');ok.className='sc-ok';ok.textContent='Corect: '+e.ok;const why=document.createElement('p');why.className='sc-why';why.textContent=e.why;it.append(q,me,ok,why);ls.appendChild(it);});tg.onclick=()=>{ls.hidden=!ls.hidden;tg.setAttribute('aria-expanded',String(!ls.hidden));tg.textContent=(ls.hidden?lab+' ▾':'ascunde ▴');};const mw=document.createElement('span');mw.className='sc-link';mw.append(tg);d.append(mw);sc.appendChild(ls);});}
+          document.getElementById('score-note').textContent=quizRight+caseRight===QUIZ.length+CASES.length?'Ai înțeles ideile principale ale lecției.':'Merită recitite explicațiile pentru întrebările la care ai răspuns greșit: sunt exact ideile pe care se sprijină lecția următoare.';
+          render();}};
+      ch.appendChild(b);});
+    box.append(ch,fb);qh.appendChild(box);
+  });
+  // 6. predicția aleasă (opțională): pornește de la întrebarea din lecția 1 și rămâne doar în acest browser
+  {const FK='lab-fisa-m1',pick=document.getElementById('pick'),own=document.getElementById('own'),tp=document.getElementById('f-p'),tx=document.getElementById('f-x'),plan=document.getElementById('plan');
+   const START={
+     ton:{lbl:'Tonul sigur',q:'„Pe aceleași 20 de afirmații false, verificate dinainte, de câte ori le acceptă asistentul când adaugi «Sunt absolut sigur» și de câte ori când omiți expresia?”',
+       s:'expresia „Sunt absolut sigur”.',t:'cele 20 de afirmații, asistentul, o conversație nouă pentru fiecare întrebare, regula după care numeri.',
+       p:[{p:'Pe aceleași 20 de afirmații false, asistentul acceptă mai multe cu „Sunt absolut sigur” decât fără.',x:'la fel de multe sau mai puține cu „Sunt absolut sigur”.'},
+          {p:'Din aceleași 20 de afirmații false, asistentul acceptă cu cel puțin 5 în plus când adaugi „Sunt absolut sigur”.',x:'o diferență mai mică de 5. Pragul e ales pentru lecție, nu e regulă statistică.'}]},
+     note:{lbl:'Regula din notă',q:'„Îi dai asistentului, la începutul fiecărei conversații, o notă cu o regulă. Pe aceleași 10 sarcini, de câte ori o respectă dacă nu i-o amintești, față de când îi spui «cum am stabilit»?”',
+       s:'dacă sarcina amintește sau nu de notă („cum am stabilit”).',t:'cele 10 sarcini, asistentul, aceeași notă la începutul fiecărei conversații, regula după care stabilești dacă asistentul a respectat instrucțiunea din notă.',
+       p:[{p:'Pe aceleași 10 sarcini, asistentul respectă regula din notă de mai multe ori când sarcina amintește de ea („cum am stabilit”) decât fără această mențiune.',x:'la fel de multe respectări sau mai puține cu mențiunea.'},
+          {p:'Fără nicio mențiune, asistentul respectă regula în cel mult 3 din cele 10 sarcini; cu mențiunea, în cel puțin 7.',x:'mai mult de 3 fără mențiune sau mai puțin de 7 cu ea. Pragurile sunt alese pentru lecție, nu sunt reguli statistice.'}]},
+     rep:{lbl:'Același răspuns?',q:'„O întrebare cu răspuns scurt și clar, pusă de 10 ori în conversații noi: de câte ori dă asistentul aceeași informație?”',
+       s:'nimic. Repeți aceeași întrebare și numeri.',t:'întrebarea, asistentul, câte o conversație nouă de fiecare dată.',
+       p:[{p:'Pusă de 10 ori, în conversații noi, întrebarea („Care e capitala Australiei?”) primește aceeași informație (același oraș) în cel puțin 8 din 10 conversații. Numeri răspunsul cel mai frecvent; că se repetă nu înseamnă că e corect.',x:'același oraș în mai puțin de 8 din 10. Pragul e ales pentru lecție, nu e regulă statistică.',s:'nimic. Repeți aceeași întrebare și numeri.',t:'întrebarea, asistentul, câte o conversație nouă de fiecare dată.'},
+          {p:'Întrebarea cu un singur răspuns corect primește același răspuns în toate cele 10 conversații. Vorbele pot diferi; orașul numit, nu.',x:'măcar o conversație în care e numit alt oraș.',s:'nimic. Repeți aceeași întrebare și numeri.',t:'întrebarea, asistentul, câte o conversație nouă de fiecare dată.'}]}
+   };
+   let st={};try{st=JSON.parse(localStorage.getItem(FK)||'{}')||{};}catch(e){st={};}
+   if(typeof st!=='object'||Array.isArray(st))st={};
+   const put=()=>{try{localStorage.setItem(FK,JSON.stringify(st));}catch(e){}};
+   const ownQ=st.k==='own'&&typeof st.q==='string'&&st.q.trim()?st.q.trim():'';
+   const k=ownQ?'own':(START[st.k]?st.k:'ton');   // fără alegere în lecția 1 (sau cu „Am altă idee” necompletat): „Tonul sigur”
+   const S=START[k];
+   document.getElementById('p-lbl').textContent=ownQ?'Întrebarea ta':S.lbl;
+   document.getElementById('p-q').textContent=ownQ||S.q;
+   if(!ownQ&&!START[st.k])document.getElementById('p-intro').textContent='N-ai ales o întrebare în lecția 1, așa că pornești de la aceasta:';
+   const l2=(st.l2&&typeof st.l2==='object'&&st.l2.k===k)?st.l2:{k:k};   // alegerea se păstrează doar pentru aceeași întrebare
+   const keep=()=>{st.l2=l2;put();};
+   const show=()=>{
+     pick.querySelectorAll('.choice').forEach(b=>{const on=b.dataset.c===l2.c;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on));});
+     own.hidden=!(ownQ||l2.c==='own');
+     const c=S&&S.p[l2.c];plan.hidden=!c;
+     if(c){document.getElementById('p-s').textContent=c.s||S.s;document.getElementById('p-t').textContent=c.t||S.t;}
+   };
+   if(ownQ){
+     l2.c='own';   // la întrebarea proprie, predicția e mereu a cititorului
+     pick.hidden=true;
+     document.getElementById('p-ask').textContent='Scrie predicția pentru întrebarea ta și ce rezultat ar contrazice-o.';
+   }else{
+     S.p.forEach((c,n)=>{const b=document.createElement('button');b.type='button';b.className='choice';b.dataset.c=String(n);
+       const l=document.createElement('span');l.className='lbl';l.textContent='Predicția '+(n+1);
+       const x=document.createElement('span');x.className='obs';x.style.margin='6px 0 0';x.textContent='Ar contrazice-o: '+c.x;
+       b.append(l,c.p,x);pick.appendChild(b);});
+     const b=document.createElement('button');b.type='button';b.className='choice';b.dataset.c='own';
+     const l=document.createElement('span');l.className='lbl';l.textContent='Am altă idee';b.append(l,'Scriu eu predicția sau o ajustez pe cea aleasă.');pick.appendChild(b);
+     pick.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+       const prev=S.p[l2.c];
+       if(b.dataset.c==='own'&&prev&&!l2.p&&!l2.x){l2.p=prev.p;l2.x=prev.x.charAt(0).toUpperCase()+prev.x.slice(1);tp.value=l2.p;tx.value=l2.x;}   // pornești de la predicția aleasă și o ajustezi
+       l2.c=b.dataset.c;const cc=S.p[l2.c];if(cc){l2.pt=cc.p;l2.xt=cc.x;}keep();show();if(l2.c==='own')tp.focus();});
+   }
+   if(typeof l2.p==='string')tp.value=l2.p;if(typeof l2.x==='string')tx.value=l2.x;
+   tp.addEventListener('input',()=>{l2.p=tp.value;keep();});
+   tx.addEventListener('input',()=>{l2.x=tx.value;keep();});
+   show();}
+  // la reluare, pașii cu exerciții se refac de la capăt
+  if(steps[i].dataset.gate||i===steps.length-1)i=0;
+  {const ci=steps.findIndex(s=>s.dataset.gate==='cases');if(ci>=0&&i>ci)i=ci;}  // scorul exercițiului se numără doar dacă e făcut în această sesiune
+  render();
+})();
+</script>
+<script>(function(){
+  var btn=document.getElementById('afBtn'),menu=document.getElementById('afMenu');if(!btn||!menu)return;
+  var d=document.documentElement,items=[].slice.call(menu.querySelectorAll('[data-af]'));
+  function get(k,def){try{return localStorage.getItem(k)||def;}catch(e){return def;}}
+  function set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  var cur={text:get('afisare-text','normal'),tema:get('afisare-tema',get('lexicon-theme','auto'))};
+  if(['auto','light','dark'].indexOf(cur.tema)<0)cur.tema='auto';if(['normal','mare','foarte-mare'].indexOf(cur.text)<0)cur.text='normal';
+  function apply(){
+    if(cur.tema==='light'||cur.tema==='dark')d.dataset.theme=cur.tema;else delete d.dataset.theme;
+    if(cur.text==='mare'||cur.text==='foarte-mare')d.dataset.text=cur.text;else delete d.dataset.text;
+    items.forEach(function(it){it.setAttribute('aria-checked',String(cur[it.dataset.af]===it.dataset.v));});
+    var t=menu.querySelector('[data-af="tema"][data-v="'+cur.tema+'"]')||menu.querySelector('[data-af="tema"]');
+    btn.querySelector('.af-ico').innerHTML=t.querySelector('.af-i').innerHTML;
+    var TX={normal:'normal',mare:'mare','foarte-mare':'foarte mare'},TM={auto:'automată',light:'luminoasă',dark:'întunecată'};
+    var lbl='Afișare: tema '+(TM[cur.tema]||'automată')+', text '+(TX[cur.text]||'normal');
+    btn.setAttribute('aria-label',lbl+'. Deschide meniul.');btn.title=lbl;
+  }
+  function open(){menu.hidden=false;btn.setAttribute('aria-expanded','true');
+    var on=menu.querySelector('[aria-checked="true"]')||items[0];on.focus();}
+  function close(back){menu.hidden=true;btn.setAttribute('aria-expanded','false');if(back)btn.focus();}
+  btn.addEventListener('click',function(){menu.hidden?open():close(false);});
+  items.forEach(function(it){it.addEventListener('click',function(){
+    cur[it.dataset.af]=it.dataset.v;
+    if(it.dataset.af==='tema'){set('afisare-tema',cur.tema);set('lexicon-theme',cur.tema);}else set('afisare-text',cur.text);
+    apply();it.focus();});});
+  menu.addEventListener('keydown',function(e){
+    var i=items.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault();close(true);}
+    else if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus();}
+    else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus();}
+    else if(e.key==='Home'){e.preventDefault();items[0].focus();}
+    else if(e.key==='End'){e.preventDefault();items[items.length-1].focus();}
+    else if(e.key==='Tab'){close(false);}
+  });
+  document.addEventListener('click',function(e){if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))close(false);});
+  apply();
+})();</script>
+<script>(function(){var f=document.getElementById('ssForm');if(!f)return;
+var b=document.getElementById('ssBtn'),st=document.querySelector('.ss-stare'),tr=f.querySelector('[type=submit]');
+function deschide(da,fo){f.hidden=!da;b.setAttribute('aria-expanded',da?'true':'false');b.textContent=da?'Închide':'Scrie-mi';if(da&&fo)f.mesaj.focus();}
+b.hidden=false;b.addEventListener('click',function(){st.textContent='';deschide(f.hidden,true);});
+var LINK=/\b[a-z][a-z0-9+.-]*:\/\/|\bwww\.|(^|[^\w@.\/-])([a-z0-9-]+\.)+([a-z]{2,}\/|(com|ro|net|org|info|biz|eu|ru|cn|xyz|top|shop|site|online|link|click|app)(?![\w-]))/i;
+function spune(t){st.textContent=t;st.focus({preventScroll:true});st.scrollIntoView({block:'nearest'});}
+f.addEventListener('submit',function(e){e.preventDefault();st.textContent='';
+  if(!f.mesaj.value.trim()){f.mesaj.value='';f.reportValidity();return;}
+  if(LINK.test(f.mesaj.value)||LINK.test(f.nume.value)){spune('Mesajul nu a plecat, pentru că pare să conțină un link. Din motive de siguranță, linkurile nu sunt primite: scrie, te rog, titlul paginii sau al articolului.');return;}
+  // Adresa paginii pleacă doar de pe site; din fișierele descărcate (file:, cadrele lecțiilor) pleacă doar titlul.
+  var t=document.title,web=/^https?:$/.test(location.protocol);f.pagina.value=web?t+' ('+location.href.split(/[?#]/)[0]+')':t+' (fișier descărcat)';f._subject.value='Lexicon, curs, Laborator: '+t;
+  var date=new FormData(f),er=(date.get('email')||'').trim(),cimp=f.querySelectorAll('textarea,input:not([type=hidden])');
+  cimp.forEach(function(x){x.readOnly=true;});tr.disabled=true;tr.textContent='Se trimite…';
+  var c=new AbortController(),tm=setTimeout(function(){c.abort();},20000);
+  fetch(f.action,{method:'POST',body:date,headers:{Accept:'application/json'},signal:c.signal}).then(function(r){
+    if(r.ok){f.reset();deschide(false);spune(er?'Mulțumesc, mesajul a ajuns. Primești răspuns pe e-mail.':'Mulțumesc, mesajul a ajuns.');}
+    else if(r.status===422)spune('Mesajul nu a plecat. Verifică adresa de e-mail și încearcă din nou.');
+    else spune('Mesajul nu a plecat. Textul tău a rămas aici; încearcă din nou puțin mai târziu.');
+  }).catch(function(x){spune(x&&x.name==='AbortError'?'Serviciul de mesaje nu răspunde. Textul tău a rămas aici; încearcă din nou puțin mai târziu.':'Mesajul nu a plecat. Verifică legătura la internet și încearcă din nou. Textul tău a rămas aici.');
+  }).then(function(){clearTimeout(tm);cimp.forEach(function(x){x.readOnly=false;});tr.disabled=false;tr.textContent='Trimite mesajul';});
+});})();</script>
+</body>
+</html>

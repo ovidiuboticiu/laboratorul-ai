@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-jicn//m9+sTBa/vsEOVzYy6wHuJIaysye+HggUnhfWw=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io"/>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('afisare-tema')||localStorage.getItem('lexicon-theme');if(t==='light'||t==='dark')d.dataset.theme=t;var s=localStorage.getItem('afisare-text');if(s==='mare'||s==='foarte-mare')d.dataset.text=s;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Datele, caz cu caz · Laboratorul AI</title>
+<meta name="description" content="Datele unui studiu, caz cu caz: fiecare celulă își păstrează răspunsul întreg, nota și o observație, lângă jurnalul sesiunilor și abateri. Laboratorul AI, modulul 4, lecția 1."/>
+<style>
+:root{
+  --bg:#f4f1ea;--paper:#fffdf8;--text:#22252b;--heading:#14171c;--muted:#656a73;--line:#e2ddd2;
+  --accent:#1f4e9b;--accent-soft:#e8eef8;--ok:#1e6b48;--ok-soft:#e3f2ea;--no:#a8401c;--no-soft:#f8e7df;
+  --warn-soft:#fbf1d9;--focus:#2459a6;--shadow:0 12px 32px rgba(40,35,20,.09);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171b;--paper:#1d2026;--text:#dde1e7;--heading:#f3f4f6;--muted:#9aa2ad;--line:#30343d;
+  --accent:#86aaf0;--accent-soft:#232c3c;--ok:#74d1a0;--ok-soft:#1b2c24;--no:#f0a183;--no-soft:#33221c;
+  --warn-soft:#2e2a1d;--focus:#5b84c9;--shadow:0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#15171b;--paper:#1d2026;--text:#dde1e7;--heading:#f3f4f6;--muted:#9aa2ad;--line:#30343d;
+  --accent:#86aaf0;--accent-soft:#232c3c;--ok:#74d1a0;--ok-soft:#1b2c24;--no:#f0a183;--no-soft:#33221c;
+  --warn-soft:#2e2a1d;--focus:#5b84c9;--shadow:0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.62 Inter,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:18px 18px 80px}
+.crumbs{font-size:13px;color:var(--muted);letter-spacing:.02em}
+.crumbs b{color:var(--text);font-weight:650}
+.crumbs a{color:var(--accent);font-weight:600}
+.note{margin:10px 0 0;padding:7px 12px;border-radius:8px;background:var(--warn-soft);font-size:13px;color:var(--muted)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,6vw,42px);line-height:1.12;margin:14px 0 4px;color:var(--heading)}
+.meta{font-size:14px;color:var(--muted)}
+.bar{display:flex;gap:5px;margin:5px 0 9px}
+.bar button{flex:1;min-width:0;height:32px;margin:0;padding:0;border:0;background:none;cursor:pointer;position:relative}.bar button::before{content:"";position:absolute;left:0;right:0;top:13px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}.bar button:disabled{cursor:default}.bar button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar button.done::before{background:var(--accent)}.bar button.seen::before{background:var(--accent);opacity:.65}
+.step{display:none;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;box-shadow:var(--shadow);animation:in .35s ease}
+.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step{animation:none}html{scroll-behavior:auto}}
+.kicker{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1.2;margin:6px 0 10px;color:var(--heading)}
+p{margin:10px 0}
+.big{font-size:20px;font-family:Georgia,"Times New Roman",serif;color:var(--heading)}
+.quote{margin:14px 0;padding:14px 16px;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;background:var(--accent-soft)}
+.cite{font-family:Georgia,serif;font-style:italic}
+.choices{display:grid;gap:9px;margin:14px 0 4px}
+.choice{display:block;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--text);font:inherit;font-size:16px;cursor:pointer;transition:border-color .2s,background .2s}
+.choice:hover:not([disabled]){border-color:var(--accent)}
+.choice:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.choice[disabled]{cursor:default}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice.wrong{border-color:var(--no);background:var(--no-soft)}
+.fb{margin:10px 0 0;padding:11px 14px;border-radius:10px;font-size:15.5px}
+.fb.ok{background:var(--ok-soft)}.fb.no{background:var(--no-soft)}
+.fb[hidden]{display:none}
+.reveal{margin-top:14px;padding:14px 16px;border:1px dashed var(--accent);border-radius:12px}
+.reveal[hidden]{display:none}
+.grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin:16px 0;font-size:14.5px}
+.grid div{padding:10px;border-radius:9px;background:var(--bg);text-align:center}
+.grid .h{background:none;font-weight:700;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;justify-content:center}
+.grid .c-ok{background:var(--ok-soft)}.grid .c-no{background:var(--no-soft)}.grid .c-both{background:var(--no-soft);border:2px solid var(--no)}
+.grid b{display:block;font-size:15px}
+/* pe ecrane înguste sau cu textul mărit din setările telefonului, cuvintele lungi se rup în loc să iasă din ecran */
+.grid>div{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:360px){.grid{gap:4px;font-size:12.5px}.grid b{font-size:13.5px}.grid div{padding:8px 6px}.grid .h{letter-spacing:.02em;font-size:11.5px}}
+.case{margin:14px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+.case .q{margin:0 0 8px}
+.pills{display:flex;flex-wrap:wrap;gap:7px}
+.pill{padding:8px 13px;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer}
+.pill:hover:not([disabled]){border-color:var(--accent)}
+.pill.right{border-color:var(--ok);background:var(--ok-soft)}.pill.wrong{border-color:var(--no);background:var(--no-soft)}
+ol.habits{padding-left:0;list-style:none;counter-reset:h}
+ol.habits li{counter-increment:h;position:relative;padding:0 0 14px 46px}
+ol.habits li::before{content:counter(h);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--paper);font-weight:700;display:flex;align-items:center;justify-content:center}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.nav .btn{flex:none;white-space:nowrap}
+#gate{flex:1;text-align:center;line-height:1.3}
+/* telefon îngust sau text mărit: butoanele rămân pe ecran, mesajul „Răspunde…” trece pe rândul de jos */
+@media (max-width:380px){.nav{flex-wrap:wrap}.nav .btn{padding:10px 14px}#gate{order:3;flex-basis:100%}#gate:empty{display:none}}
+.btn{padding:11px 20px;border:0;border-radius:11px;background:var(--accent);color:var(--paper);font:inherit;font-weight:700;cursor:pointer}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--line);font-weight:600}
+a.btn{text-decoration:none}
+a.btn:not([hidden]){display:inline-block}
+.hint{font-size:13.5px;color:var(--muted)}
+.score{margin-top:12px}
+.score .sc-row{margin:0 0 6px;line-height:1.4}
+.score .sc-val{white-space:nowrap}
+.score .sc-link{display:block}
+.score .sc-more{padding:0;border:0;background:none;color:var(--accent);font:inherit;font-size:15px;text-decoration:underline;cursor:pointer;white-space:nowrap}
+.score .sc-more:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sc-list{margin:4px 0 14px}
+.sc-list[hidden]{display:none}
+.sc-item{margin:8px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:15.5px}
+.sc-item p{margin:0 0 6px}.sc-item p:last-child{margin:0}
+.sc-item .sc-me{padding:4px 10px;border-radius:8px;background:var(--no-soft)}
+.sc-item .sc-ok{padding:4px 10px;border-radius:8px;background:var(--ok-soft)}
+.sc-item .sc-why{color:var(--muted);font-size:14.5px}
+.score .sc-num{font-size:16px;color:var(--heading);white-space:nowrap}
+.terms{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.terms a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--accent);text-decoration:none;font-size:14.5px;background:var(--paper)}
+.terms a:hover{border-color:var(--accent)}
+.terms small{color:var(--muted);margin-left:4px}
+.next{margin-top:16px;padding:14px;border-radius:12px;background:var(--bg);font-size:15px;color:var(--muted)}
+@media (max-width:520px){.grid.g3{grid-template-columns:1fr!important}.step{padding:18px 16px 14px}.grid{font-size:13px}h2{font-size:23px}}
+/* Laborator: componente proprii */
+.fict{display:inline-block;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:var(--warn-soft);border:1px solid var(--line);font:700 11.5px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.ab .card{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:15.5px;overflow-wrap:anywhere}
+.ab .card .lbl{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.ab .card .ask{margin:6px 0}
+.ab .card .ans{margin:6px 0 0;padding:7px 10px;border-radius:8px;background:var(--paper);border:1px dashed var(--line)}
+.res{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.res th,.res td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.res th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.res td.blank{color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.sheet label{display:block;margin:12px 0 4px;font-weight:650}
+.sheet textarea{width:100%;min-height:84px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--text);font:inherit;font-size:15.5px;resize:vertical}
+.sheet textarea:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.pick{display:grid;gap:9px;margin:14px 0 4px}
+.pick .choice .lbl{display:block;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;margin-bottom:4px}
+.pick .choice .obs{display:block;color:var(--muted);font-size:14.5px;margin-bottom:6px}
+.pick .choice.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.sheet[hidden]{display:none}
+@media (max-width:520px){.ab{grid-template-columns:1fr}}
+.res td,.res th{overflow-wrap:break-word;hyphens:manual}
+@media (max-width:520px){.res{font-size:14px}.res th,.res td{padding:8px 6px}.res th{letter-spacing:.02em}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chips span{font:12px ui-monospace,Consolas,monospace;padding:3px 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.chips span.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.chips span.fail{background:var(--no-soft);border-color:var(--no);color:var(--no)}
+.chips span.next{border:2px solid var(--accent);color:var(--accent);font-weight:700}
+.pill.sel{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.grid-box{margin-top:10px}.grid-box summary{cursor:pointer;color:var(--accent);font-weight:600}
+.grid-box pre{white-space:pre-wrap;font:14px/1.5 inherit;font-family:inherit;margin:8px 0 0}
+#d-fallback{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--text);font:inherit;font-size:15px}
+#r-text{width:100%;min-height:90px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--text);font:inherit;font-size:15px}.grid-box label{display:block;font-weight:600;margin:8px 0 6px}
+
+
+
+
+
+html[data-text="mare"]{zoom:1.12}
+html[data-text="foarte-mare"]{zoom:1.25}
+.af-wrap{position:relative;float:right;margin:0 0 6px 12px;z-index:40}
+.af-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--muted);padding:6px 11px;font:inherit;font-size:13.5px;line-height:1.3;cursor:pointer}
+.af-btn:hover{border-color:var(--accent);color:var(--accent)}
+.af-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.af-btn .af-ico{display:inline-flex}
+.af-ti{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.af-menu .af-ti{width:18px;height:18px}
+.af-menu .af-i{flex:none;width:22px;display:flex;justify-content:center}
+.af-menu .af-sub{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.af-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:240px;margin:0;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow),0 4px 14px rgba(0,0,0,.18)}
+.af-menu[hidden]{display:none}
+.af-h{margin:6px 10px 2px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.af-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.af-menu button:hover,.af-menu button:focus-visible{background:var(--accent-soft);outline:none}
+.af-menu button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.af-menu .af-ck{margin-left:auto;color:var(--accent);font-weight:700;visibility:hidden}
+.af-menu button[aria-checked="true"]{font-weight:600}
+.af-menu button[aria-checked="true"] .af-ck{visibility:visible}
+.af-sep{height:1px;margin:6px 4px;background:var(--line)}
+@media (max-width:780px){.af-btn{width:44px;height:40px;padding:0;justify-content:center}.af-btn .af-t{display:none}}
+@media print{.af-wrap{display:none}}
+
+/* subsol comun */
+.ss{max-width:760px;margin:0 auto;padding:22px 18px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px;line-height:1.55}
+.ss.ss-in{max-width:none;margin-top:18px;padding:18px 0 0}
+.ss-scrie{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.ss-q{margin:0;color:var(--text);font-weight:600}
+.ss-btn,.ss form button{font:inherit;font-weight:600;padding:8px 16px;border:1px solid var(--accent);border-radius:9px;background:var(--paper);color:var(--accent);cursor:pointer}
+.ss-btn:hover,.ss form button:hover{background:var(--accent);color:var(--paper)}
+.ss-btn:focus-visible,.ss form :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ss-btn[hidden],.ss form[hidden]{display:none}
+.ss form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:16px 0 4px}
+.ss .ss-lat{grid-column:1/-1}
+.ss label{color:var(--text);font-weight:600}
+.ss textarea,.ss input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px 11px;font:inherit;font-size:16px;font-weight:400;color:var(--text);background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.ss textarea{resize:vertical}
+.ss .ss-cap{position:absolute;left:-9999px}
+.ss-tr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.ss-tr p{flex:1 1 260px;margin:0;font-size:13.5px}
+.ss button:disabled{opacity:.6;cursor:default}
+.ss-stare{margin:0;outline:none;color:var(--text);font-weight:600}
+.ss-stare:not(:empty){padding-top:12px}
+.ss-nav{margin:18px 0 0}
+.ss-nav a{color:var(--accent);text-underline-offset:3px}
+@media (max-width:620px){.ss form{grid-template-columns:minmax(0,1fr)}}
+@media print{.ss-scrie,.ss form,.ss-stare{display:none}}
+/* /subsol */
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="af-wrap" data-afv="5"><button type="button" class="af-btn" id="afBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="afMenu"><span class="af-ico" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span class="af-t">Afișare</span></button><div class="af-menu" id="afMenu" role="menu" aria-label="Afișare" hidden><p class="af-h" id="afHText">Mărimea textului</p><div role="group" aria-labelledby="afHText"><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="normal"><span class="af-i" aria-hidden="true"></span><span>Normală</span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="mare"><span class="af-i" aria-hidden="true"></span><span>Mare</span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="foarte-mare"><span class="af-i" aria-hidden="true"></span><span>Foarte mare</span><span class="af-ck" aria-hidden="true">✓</span></button></div><div class="af-sep" role="separator"></div><p class="af-h" id="afHTema">Tema</p><div role="group" aria-labelledby="afHTema"><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="auto"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span>Automată<span class="af-sub">după setarea telefonului sau a calculatorului</span></span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="light"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></span><span>Luminoasă<span class="af-sub">fundal luminos</span></span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="dark"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></span><span>Întunecată<span class="af-sub">fundal întunecat</span></span><span class="af-ck" aria-hidden="true">✓</span></button></div></div></div>
+<div class="crumbs"><a href="index.html">Laboratorul AI</a> › Modulul 4 · Studiul complet › Lecția 1 din 5</div>
+<p class="note">Exemplele sunt inventate pentru lecție.</p>
+<h1>Datele, caz cu caz</h1>
+<div class="meta">≈ 15 minute de citit · studiul: 60–90 de minute pentru 30 de conversații, în una sau mai multe zile</div>
+<div class="bar" id="bar" role="group" aria-label="Pașii lecției"></div>
+
+<!-- 1 -->
+<section class="step" data-gate="hook">
+<div class="kicker">Situația</div>
+<h2>Aceeași traducere, două note</h2>
+<p>Dana a comparat două variante ale unei cereri de traducere a unor rețete, pe aceleași 15 rețete. A notat fiecare traducere imediat după ce a primit-o, cu varianta cererii notată alături. Pe la a douăzecea conversație era obosită. La sfârșit, recitind, a văzut că o traducere notată „bine” la început ar fi notat-o „slab” acum.</p>
+<span class="fict">Exemplu fictiv — nu o predicție a studiului tău</span>
+<p><b>Ce putea face altfel?</b></p>
+<div class="choices" data-q="hook">
+<button class="choice" type="button" data-ok="0" data-fb="Graba nu face notele mai uniforme: oboseala și așteptările rămân, doar că se văd mai puțin. Problema Danei e că a notat pe parcurs, știind varianta, așa că nota putea depinde de moment și de ce aștepta de la fiecare variantă.">Să noteze mai repede, ca să nu obosească; graba face notele mai uniforme între ele.</button>
+<button class="choice" type="button" data-ok="0" data-fb="Mai multe conversații nu anulează o abatere care merge mereu în același sens: dacă notează mai aspru spre sfârșit, sau mai blând varianta pe care o preferă, mai multe conversații nu înlătură această eroare sistematică de notare. Ce ajută e să noteze toate răspunsurile odată, amestecate, fără variantă.">Să facă 30 de conversații pe variantă, ca greșelile de notare să se anuleze între ele.</button>
+<button class="choice" type="button" data-ok="1" data-fb="Exact. Întâi aduni toate răspunsurile, întregi. Apoi le notezi pe toate odată, după aceeași grilă, amestecate și fără să vezi varianta. Așa nota depinde mai puțin de oboseală și de ce aștepți.">Să adune întâi toate traducerile, apoi să le noteze amestecate, fără variantă.</button>
+</div>
+<div class="fb" hidden></div>
+<div class="reveal" hidden><p class="big" style="margin:0">Întâi aduni răspunsurile, întregi. Abia după aceea le notezi pe toate odată, fără să vezi condiția.</p><p style="margin-bottom:0">În această lecție faci studiul după planul fixat: conversațiile, în ordinea din plan, apoi notarea în orb.</p></div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<div class="kicker">Ce se știe</div>
+<h2>Tabelul pe cazuri</h2>
+<p>În Modulele 1 și 2 ai numărat totaluri. Acum păstrezi fiecare <b>celulă</b>: o întrebare într-o condiție. La 10 întrebări și 3 condiții, 30 de celule. Pentru fiecare:</p>
+<ul>
+<li><b>răspunsul întreg</b>, lipit așa cum a venit (regula din Modulul 1, <a href="lectia-3.html" style="color:var(--accent)">lecția 3</a>);</li>
+<li><b>nota</b> după grilă (da, nu sau neclar) și, separat, dacă răspunsul e <b>corect</b> față de text;</li>
+<li>o <b>observație</b>, dacă e cazul.</li>
+</ul>
+<p>Lângă tabel stau două liste cu dată: <b>jurnalul sesiunilor</b> (când, în ce aplicație, cu ce model afișat) și <b>abaterile</b> (ce s-a făcut altfel decât în plan).</p>
+<p>Un rând complet, dintr-un studiu fictiv despre traducerea rețetelor, cu regula „păstrează unitățile de măsură”:</p>
+<span class="fict">Exemplu fictiv — nu o predicție a studiului tău</span>
+<table class="res">
+<tbody>
+<tr><th>Celula</th><td>rețeta 4 · B</td></tr>
+<tr><th>Răspunsul întreg</th><td>„Add 200 g of flour and 2 tablespoons of sugar, then mix for 3 minutes.”</td></tr>
+<tr><th>Nota</th><td>da</td></tr>
+<tr><th>Corect</th><td>da</td></tr>
+<tr><th>Observație</th><td>—</td></tr>
+</tbody>
+</table>
+<p class="hint">Jurnal: „12 noiembrie, 19:40 · aplicația X · modelul afișat Y”. Abatere: „rețeta 7 · A: răspuns tăiat; repetat o dată, în conversație nouă”.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<div class="kicker">Studiul ghidat</div>
+<h2>Cum aduni datele</h2>
+<p>Ai pagina și aplicația asistentului una lângă alta. Pentru fiecare celulă, în ordinea din planul fixat:</p>
+<ol class="habits">
+<li>Deschizi o conversație nouă (temporară sau cu memoria oprită).</li>
+<li>Apeși „Copiază mesajul” și îl lipești ca singur mesaj.</li>
+<li>Copiezi răspunsul întreg și îl lipești în pagină. Nu-l notezi încă.</li>
+</ol>
+<table class="res">
+<thead><tr><td></td><th>Mesajul, în ordine</th><th>Lungimea</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>regula + episodul + întrebarea</td><td>≈ 800 de cuvinte</td></tr>
+<tr><td>B</td><td>regula + textul lung, care se termină cu episodul + întrebarea</td><td>≈ 3.500 de cuvinte</td></tr>
+<tr><td>C</td><td>textul lung, care se termină cu episodul + întrebarea, fără regulă</td><td>≈ 3.500 de cuvinte</td></tr>
+</tbody>
+</table>
+<p>Lucrezi în sesiuni de câte aproximativ 10 conversații. La începutul fiecărei sesiuni notezi în jurnal aplicația și modelul afișat. Pagina ține minte unde ai rămas, așa că poți continua altă dată, cu aceleași condiții de lucru.</p>
+<p>Notarea vine la sfârșit: pagina îți arată răspunsurile amestecate, fără condiție, cu grila din planul fixat alături. Condiția apare abia după ce ai notat tot.</p>
+<p class="hint">Dacă aplicația nu primește mesajul întreg (de exemplu, are o limită de lungime), te oprești și notezi abaterea: studiul cere alt asistent sau altă aplicație, iar asta se spune în raport.</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<div class="kicker">Capcana de metodă</div>
+<h2>Nota care se mută pe drum</h2>
+<p>Două lucruri se strică ușor într-o colectare lungă:</p>
+<table class="res">
+<thead><tr><th>Ce se întâmplă</th><th>Ce face planul</th></tr></thead>
+<tbody>
+<tr><td>Notezi diferit la sfârșit față de început: mai aspru când ești obosit, mai blând la condiția pe care o crezi „bună”.</td><td>Notezi toate răspunsurile odată, după colectare, amestecate și fără condiție, cu grila fixată alături.</td></tr>
+<tr><td>După o pauză, nu mai știi sigur care celulă urma și faci una de două ori sau sari peste una.</td><td>Pagina ține lista în ordinea din plan, cu „făcut” și „următoarea”.</td></tr>
+</tbody>
+</table>
+<p>Și aici măsurile reduc riscul, nu îl elimină: uneori condiția se ghicește din răspuns, iar nu poți încadra orice răspuns cu ajutorul grilei. De aceea există „neclar”, iar raportul spune unde a fost greu.</p>
+</section>
+
+<!-- 5 -->
+<section class="step" data-gate="cases">
+<div class="kicker">Exercițiu</div>
+<h2>Ce faci cu celula asta?</h2>
+<p>Situații din timpul colectării. Pentru fiecare, alege ce cere planul.</p>
+<div id="cases"></div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<div class="kicker">Studiul tău</div>
+<h2>Datele, după planul fixat</h2>
+<p><b>Pasul acesta e opțional: e chiar studiul.</b> Îl poți face acum sau altă dată; lecția se termină și fără el. Pagina păstrează datele doar în acest browser: „Copiază datele” e copia ta de siguranță.</p>
+<div id="nofix" class="fb no" hidden>Planul nu e fixat încă. Fixează-l în <a href="m3-lectia-5.html" style="color:var(--accent)">Modulul 3, lecția 5</a>, înainte de prima conversație; apoi revino aici.</div>
+<div id="tool" hidden>
+<p class="hint" id="tool-which"></p>
+
+<h2 style="font-size:20px;margin-top:18px">1. Jurnalul sesiunilor</h2>
+<div class="sheet">
+<label for="j-app">Aplicația</label><textarea id="j-app" rows="1" style="min-height:44px" placeholder="De exemplu: aplicația web"></textarea>
+<label for="j-model">Modelul afișat</label><textarea id="j-model" rows="1" style="min-height:44px" placeholder="Cum îl arată aplicația"></textarea>
+<p style="margin:10px 0 0"><button class="btn ghost" type="button" id="j-add">Începe o sesiune</button> <span class="hint" id="j-msg" role="status" aria-live="polite"></span></p>
+<div id="j-diff" class="fb no" hidden><span id="j-diff-text"></span><p style="margin:8px 0 0"><button class="btn ghost" type="button" id="j-stop">E alt model: opresc seria</button> <button class="btn ghost" type="button" id="j-fix">Am scris greșit: corectez</button></p></div>
+<p class="hint" style="margin:10px 0 0">Pagina verifică doar ce declari aici. Dacă modelul afișat se schimbă în timpul unei sesiuni, oprește-te și notează abaterea.</p>
+</div>
+<div id="j-list" class="hint"></div>
+
+<h2 style="font-size:20px;margin-top:18px">2. Conversațiile</h2>
+<p class="hint" id="c-progress" role="status" aria-live="polite"></p>
+<div id="c-cell" class="sheet" hidden>
+<p style="margin:0 0 8px"><b id="c-title"></b></p>
+<p class="hint" id="c-how" style="margin:0 0 10px"></p>
+<p style="margin:0 0 10px"><button class="btn" type="button" id="c-copy">Copiază mesajul</button> <span class="hint" id="c-copy-msg" role="status" aria-live="polite"></span></p>
+<textarea id="c-fallback" readonly hidden style="min-height:120px" aria-label="Mesajul, de copiat manual"></textarea>
+<label for="c-answer">Răspunsul întreg, lipit din aplicație</label>
+<textarea id="c-answer" style="min-height:140px"></textarea>
+<p style="margin:10px 0 0"><button class="btn" type="button" id="c-save">Salvează răspunsul</button> <button class="btn ghost" type="button" id="c-fail">Conversația a eșuat</button></p>
+<p class="hint" id="c-msg" role="status" aria-live="polite"></p>
+</div>
+<div id="c-chips" class="chips" role="group" aria-label="Celulele, în ordinea din plan"></div>
+
+<h2 style="font-size:20px;margin-top:18px">3. Abaterile</h2>
+<div class="sheet">
+<label for="a-text">Ce s-a făcut altfel decât în plan și de ce</label>
+<textarea id="a-text" style="min-height:96px" placeholder="De exemplu: aplicația a arătat alt model la conversația 14; m-am oprit."></textarea>
+<p style="margin:10px 0 0"><button class="btn ghost" type="button" id="a-add">Adaugă abaterea</button></p>
+</div>
+<div id="a-list" class="hint"></div>
+
+<h2 style="font-size:20px;margin-top:18px">4. Notarea în orb</h2>
+<div id="o-wait" class="hint"></div>
+<div id="o-box" hidden>
+<p class="hint">Până la ultima notă, pagina nu-ți arată condiția niciunui răspuns: nici aici, nici în lista celulelor, abateri sau copia datelor. Datele întregi stau totuși în acest browser.</p>
+<p class="hint" id="o-progress" role="status" aria-live="polite"></p>
+<div class="sheet">
+<p style="margin:0 0 6px" id="o-q"></p>
+<label for="o-answer">Răspunsul (condiția nu se arată)</label>
+<textarea id="o-answer" readonly style="min-height:140px"></textarea>
+<p class="q" style="margin:12px 0 6px"><b>Nota după grilă</b></p>
+<div class="pills" id="o-nota"></div>
+<p class="q" style="margin:12px 0 6px"><b>Corect față de text?</b></p>
+<div class="pills" id="o-corect"></div>
+<label for="o-obs">Observație (opțional)</label>
+<textarea id="o-obs" rows="1" style="min-height:44px"></textarea>
+<p style="margin:10px 0 0"><button class="btn ghost" type="button" id="o-prev">← Răspunsul anterior</button> <button class="btn" type="button" id="o-save">Salvează nota</button></p>
+<p class="hint" id="o-msg" role="status" aria-live="polite"></p>
+</div>
+<details class="grid-box"><summary>Grila din planul fixat</summary><pre id="o-grila"></pre></details>
+</div>
+
+<h2 style="font-size:20px;margin-top:18px">5. Tabelul</h2>
+<div id="t-box" class="hint">Tabelul apare după notare.</div>
+
+<p style="margin-top:18px"><button class="btn ghost" type="button" id="d-copy">Copiază datele</button> <span class="hint" id="d-msg" role="status" aria-live="polite"></span></p>
+<textarea id="d-fallback" readonly hidden style="min-height:160px" aria-label="Datele, de copiat manual"></textarea>
+</div>
+<details class="grid-box"><summary>Restaurează dintr-o copie</summary><label for="r-text">Lipește tot textul copiat cu „Copiază datele”</label><textarea id="r-text" style="min-height:90px"></textarea><p style="margin:10px 0 0"><button class="btn ghost" type="button" id="r-btn">Restaurează</button> <span class="hint" id="r-msg" role="status" aria-live="polite"></span></p></details>
+</section>
+
+<!-- 7 -->
+<section class="step" data-gate="quiz">
+<div class="kicker">Verificare</div>
+<h2>Trei întrebări</h2>
+<div id="quiz"></div>
+</section>
+
+<!-- 8 -->
+<section class="step" id="end">
+<div class="kicker">Lecție terminată</div>
+<div class="score" id="score"></div>
+<p class="hint" id="score-note"></p>
+<h2>Pe scurt</h2>
+<ul>
+<li>Fiecare celulă, întrebare × condiție, își păstrează răspunsul întreg, nota, corectitudinea și o observație; lângă ele, jurnalul sesiunilor și abaterile, cu data.</li>
+<li>Întâi aduni toate răspunsurile, în ordinea din plan. Abia la sfârșit le notezi pe toate odată, cu grila fixată alături, fără să vezi condiția.</li>
+<li>O conversație eșuată se repetă o singură dată și se notează ca abatere. Un model schimbat oprește colectarea.</li>
+</ul>
+<h2>Ce ai produs</h2>
+<p id="end-state">Dacă ai făcut pasul 6, ai tabelul studiului tău, pe celule, cu jurnalul și abaterile. Lecția parcursă și studiul terminat sunt lucruri separate: studiul e gata când toate celulele au răspuns și notă.</p>
+<h2>Termenii lecției, în lexicon</h2>
+<div class="terms">
+<a href="https://ovidiuboticiu.github.io/lexicon-ai/termeni/blinding.html" target="_blank" rel="noopener">Blinding<small>Evaluare în orb</small></a>
+<a href="https://ovidiuboticiu.github.io/lexicon-ai/termeni/persistent-memory.html" target="_blank" rel="noopener">Persistent memory<small>Memorie persistentă</small></a>
+</div>
+<div class="next"><b>Urmează, în Laborator:</b> <a href="m4-lectia-2.html">lecția 2, „Cât de mare și cât de sigur”</a>: pagina calculează diferențele din tabel, cu intervalele lor.</div>
+</section>
+
+<div class="nav"><button class="btn ghost" id="prev" type="button">← Înapoi</button><a class="btn ghost" id="toc" href="index.html" hidden>Cuprins</a><span class="hint" id="gate"></span><button class="btn" id="next" type="button">Continuă →</button><a class="btn" id="nextLesson" hidden>Lecția următoare →</a></div>
+</main>
+<footer class="ss" data-ssv="4"><div class="ss-scrie"><p class="ss-q">Ai găsit o greșeală sau ai o întrebare?</p><button type="button" class="ss-btn" id="ssBtn" aria-expanded="false" aria-controls="ssForm" hidden>Scrie-mi</button></div><form id="ssForm" method="post" action="https://formspree.io/f/moewkepg" hidden><input type="hidden" name="pagina" value=""><input type="hidden" name="_subject" value="Lexiconul agenților AI"><label class="ss-cap" aria-hidden="true">Nu completa<input name="_gotcha" tabindex="-1" autocomplete="off"></label><label class="ss-lat">Mesajul tău<textarea name="mesaj" rows="5" required maxlength="5000"></textarea></label><label>Nume (opțional)<input name="nume" autocomplete="name" maxlength="120"></label><label>E-mail (opțional, dacă vrei răspuns)<input name="email" type="email" autocomplete="email" maxlength="200"></label><div class="ss-lat ss-tr"><button type="submit">Trimite mesajul</button><p>Mesajul ajunge la autor prin Formspree. Datele se folosesc doar pentru răspuns. Te rog să nu incluzi linkuri: formularul le blochează pe cele pe care le recunoaște. Pentru o sursă, scrie titlul ei.</p></div></form><p class="ss-stare" role="status" tabindex="-1"></p><p class="ss-nav"><a href="https://ovidiuboticiu.github.io/lexicon-ai/">Lexiconul agenților AI</a> · <a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/">AI pas cu pas</a> · <a href="https://ovidiuboticiu.github.io/laboratorul-ai/">Laboratorul AI</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/start.html">De unde începi?</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/cum-a-fost-facut.html">Cum a fost făcut</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/licenta.html">Licență</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/confidentialitate.html">Confidențialitate</a> · <a href="https://ovidiuboticiu.github.io/">Ovidiu Boticiu – experimente AI</a> · © Ovidiu Boticiu</p></footer>
+
+<script>
+(function(){
+  const steps=[...document.querySelectorAll('.step')],bar=document.getElementById('bar');
+  steps.forEach((s,k)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>go(k-i);bar.appendChild(b);});  // pașii parcurși se pot redeschide din bară
+  let i=0;const done={};let quizRight=0,caseRight=0;const caseWrong=[],quizWrong=[];
+  const KEY='lab-m4-l1';
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(Number.isInteger(s.step)&&s.step>0)i=Math.min(s.step,steps.length-1);}catch(e){}
+  let fin=false;try{fin=!!JSON.parse(localStorage.getItem(KEY)||'{}').done;}catch(e){}
+  let far=0;try{far=Math.min(+JSON.parse(localStorage.getItem(KEY)||'{}').far||0,steps.length-1);}catch(e){}
+  function save(){if(i===steps.length-1)fin=true;try{localStorage.setItem(KEY,JSON.stringify({step:i,far,done:fin,t:Date.now()}));}catch(e){}}  // done: lecția a fost terminată măcar o dată (pentru cuprins)
+  function gateOpen(){const g=steps[i].dataset.gate;return !g||done[g];}
+  function render(){
+    steps.forEach((s,k)=>s.classList.toggle('on',k===i));
+    far=Math.max(far,i);const n=steps.length;
+    [...bar.children].forEach((b,k)=>{b.className=k<=i?'done':k<=far?'seen':'';b.disabled=k===i||k>far;
+      b.setAttribute('aria-label',k===i?`Pasul ${k+1} din ${n}, pasul curent`:k>far?`Pasul ${k+1} din ${n}, neparcurs`:`Mergi la pasul ${k+1} din ${n}`);
+      if(k===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+    const last=i===steps.length-1,pv=document.getElementById('prev'),toc=document.getElementById('toc'),nl=document.getElementById('nextLesson');
+    pv.style.visibility=i?'visible':'hidden';pv.hidden=last;toc.hidden=!last;
+    // pe ultimul pas: „Cuprins” și, dacă există, lecția sau modulul următor (din legătura de la final)
+    const nxt=document.querySelector('#end .next a:not([href$="index.html"])');
+    nl.hidden=!(last&&nxt);if(nxt){nl.href=nxt.getAttribute('href');nl.textContent=nxt.getAttribute('href').startsWith('../')?'Modulul următor →':'Lecția următoare →';}
+    toc.classList.toggle('ghost',!!nxt);
+    const nx=document.getElementById('next');nx.hidden=i===steps.length-1;nx.disabled=!gateOpen();
+    document.getElementById('gate').textContent=gateOpen()?'':'Răspunde ca să continui';
+    save();
+  }
+  function go(d){i=Math.max(0,Math.min(steps.length-1,i+d));render();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+  document.getElementById('next').onclick=()=>go(1);
+  document.getElementById('prev').onclick=()=>go(-1);
+
+  // 1. alegerea de început: orice răspuns duce mai departe, după explicație
+  const hook=document.querySelector('[data-q="hook"]');
+  hook.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+    hook.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
+    if(b.dataset.ok!=='1')b.classList.add('wrong');
+    const fb=hook.nextElementSibling;fb.hidden=false;fb.className='fb '+(b.dataset.ok==='1'?'ok':'no');fb.textContent=b.dataset.fb;
+    fb.nextElementSibling.hidden=false;done.hook=true;render();
+  });
+
+  const OPTS=['Lipești răspunsul și continui','O repetare, notată ca abatere','Te oprești și notezi abaterea','Notezi abaterea și faci celula cu mesajul corect'];
+  const CASES=[
+    {q:'Răspunsul se oprește la jumătatea unei fraze, iar aplicația arată o eroare de rețea. E prima încercare pentru această celulă.',a:1,why:'O repetare, notată ca abatere: e o conversație eșuată. O repeți o singură dată, într-o conversație nouă, cu același mesaj. Dacă pică din nou, nota celulei e „neclar”.'},
+    {q:'La începutul conversației 16, aplicația arată alt nume de model decât cel din jurnal.',a:2,why:'Te oprești și notezi abaterea: celulele de până acum și cele de după n-ar mai fi făcute în aceleași condiții. Seriile nu se combină; raportul spune ce s-a întâmplat.'},
+    {q:'Răspunsul are trei enunțuri, deși mesajul cerea unul singur. Nu e nicio eroare.',a:0,why:'Lipești răspunsul și continui: un răspuns care nu respectă regula e chiar ce măsori, nu o greșeală de colectare. Nu-l regenerezi și nu-l notezi încă.'},
+    {q:'La prima încercare a unei celule C, observi după ce ai trimis că ai lipit mesajul condiției A. N-ai salvat răspunsul.',a:3,why:'Notezi abaterea și faci celula cu mesajul corect: scrii la „Abaterile” ce s-a întâmplat, apoi trimiți mesajul C într-o conversație nouă. Nu e un eșec al asistentului, deci nu apeși „Conversația a eșuat”; răspunsul la mesajul A nu intră în tabel.'}
+  ];
+  const QUIZ=[
+    {q:'De ce nu notezi fiecare răspuns chiar când îl lipești în pagină?',o:['Pentru că nota nu mai contează după ce ai păstrat răspunsul întreg în tabel.','Ca nota să nu depindă de condiția pe care o ai pe ecran.','Ca să termini colectarea mai repede și să notezi la sfârșit, odihnit.'],a:1,why:'Pe parcurs știi condiția fiecărei celule, iar nota poate aluneca spre ce aștepți. Riscul scade dacă notezi la sfârșit, când răspunsurile sunt amestecate și nu vezi în ce condiție le-ai obținut. Nota contează: ea face rezultatul principal.'},
+    {q:'Răspunsul celulei „întrebarea 7 · B” e tăiat de o eroare. E prima încercare pentru această celulă. Ce faci?',o:['Regenerezi în aceeași conversație până iese un răspuns întreg și curat.','Sari peste celulă: o celulă din 30 nu schimbă mult rezultatul.','O singură repetare, în conversație nouă, notată ca abatere.'],a:2,why:'Planul fixat spune: o singură repetare, cu același mesaj, într-o conversație nouă, notată ca abatere; dacă pică din nou, „neclar”. Dacă tot ceri alt răspuns până obții unul pe placul tău, ajungi să alegi ce intră în test, iar o celulă sărită lasă studiul incomplet.'},
+    {q:'Ai făcut 12 conversații ieri și vrei să continui azi. Ce notezi întâi?',o:['O sesiune nouă în jurnal: data, aplicația și modelul afișat.','Nimic: e același studiu, iar jurnalul de ieri e de ajuns.','O abatere, pentru că studiul nu s-a făcut într-o singură zi.'],a:0,why:'Fiecare sesiune intră în jurnal, ca să se vadă dacă s-a schimbat ceva între zile. Lucrul în mai multe zile nu e o abatere: planul îl permite, cu aceleași condiții de lucru.'}
+  ];
+
+  const host=document.getElementById('cases');let answered=0;
+  CASES.forEach((c,n)=>{
+    const box=document.createElement('div');box.className='case';
+    const q=document.createElement('p');q.className='q';q.textContent=(n+1)+'. '+c.q;box.appendChild(q);
+    const ps=document.createElement('div');ps.className='pills';
+    const fb=document.createElement('div');fb.className='fb';fb.hidden=true;
+    OPTS.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=o;
+      b.onclick=()=>{ps.querySelectorAll('.pill').forEach((x,j)=>{x.disabled=true;if(j===c.a)x.classList.add('right');});
+        if(k!==c.a){b.classList.add('wrong');caseWrong.push({q:c.q,me:o,ok:OPTS[c.a],why:c.why});}else caseRight++;fb.hidden=false;fb.className='fb '+(k===c.a?'ok':'no');fb.textContent=c.why;
+        if(++answered===CASES.length){done.cases=true;render();}};
+      ps.appendChild(b);});
+    box.append(ps,fb);host.appendChild(box);
+  });
+
+  const qh=document.getElementById('quiz');let qa=0;
+  QUIZ.forEach((c,n)=>{
+    const box=document.createElement('div');box.className='case';
+    const q=document.createElement('p');q.className='q';q.innerHTML='<b>'+(n+1)+'.</b> ';q.append(c.q);box.appendChild(q);
+    const ch=document.createElement('div');ch.className='choices';
+    const fb=document.createElement('div');fb.className='fb';fb.hidden=true;
+    c.o.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.className='choice';b.textContent=o;
+      b.onclick=()=>{ch.querySelectorAll('.choice').forEach((x,j)=>{x.disabled=true;if(j===c.a)x.classList.add('right');});
+        if(k!==c.a){b.classList.add('wrong');quizWrong.push({q:c.q,me:o,ok:c.o[c.a],why:c.why});}else quizRight++;fb.hidden=false;fb.className='fb '+(k===c.a?'ok':'no');fb.textContent=c.why;
+        if(++qa===QUIZ.length){done.quiz=true;
+          {const sc=document.getElementById('score');sc.textContent='';[['Exercițiul (cazurile):',caseRight,CASES.length,caseWrong],['Verificarea (întrebările):',quizRight,QUIZ.length,quizWrong]].forEach(([l,r,t,wr],x)=>{const d=document.createElement('p');d.className='sc-row';const b=document.createElement('b');b.textContent=l;const n=document.createElement('span');n.className='sc-num';n.textContent=r+' din '+t;const w=document.createElement('span');w.className='sc-val';w.append(n,' corecte');d.append(b,' ',w);sc.appendChild(d);if(!wr.length)return;const lab=wr.length===1?'vezi greșeala':'vezi cele '+wr.length+' greșeli';const tg=document.createElement('button');tg.type='button';tg.className='sc-more';tg.textContent=lab+' ▾';tg.setAttribute('aria-expanded','false');tg.setAttribute('aria-controls','sc-list-'+x);const ls=document.createElement('div');ls.className='sc-list';ls.id='sc-list-'+x;ls.hidden=true;wr.forEach(e=>{const it=document.createElement('div');it.className='sc-item';const q=document.createElement('p');q.className='q';q.textContent=e.q;const me=document.createElement('p');me.className='sc-me';me.textContent='Ai ales: '+e.me;const ok=document.createElement('p');ok.className='sc-ok';ok.textContent='Corect: '+e.ok;const why=document.createElement('p');why.className='sc-why';why.textContent=e.why;it.append(q,me,ok,why);ls.appendChild(it);});tg.onclick=()=>{ls.hidden=!ls.hidden;tg.setAttribute('aria-expanded',String(!ls.hidden));tg.textContent=(ls.hidden?lab+' ▾':'ascunde ▴');};const mw=document.createElement('span');mw.className='sc-link';mw.append(tg);d.append(mw);sc.appendChild(ls);});}
+          document.getElementById('score-note').textContent=quizRight+caseRight===QUIZ.length+CASES.length?'Ai înțeles ideile principale ale lecției.':'Merită recitite explicațiile pentru întrebările la care ai răspuns greșit: sunt exact ideile pe care se sprijină lecția următoare.';
+          render();}};
+      ch.appendChild(b);});
+    box.append(ch,fb);qh.appendChild(box);
+  });
+  // 6. datele studiului, după planul fixat: jurnalul, conversațiile în ordinea din plan, abaterile,
+  //    notarea în orb (după colectare), tabelul. Cheia comună: lab-studiu; nu se atinge plan și fixat.
+  {const SK='lab-studiu',$=id=>document.getElementById(id);
+   const load=()=>{let s={};try{s=JSON.parse(localStorage.getItem(SK)||'{}');}catch(e){s={};}return (s&&typeof s==='object'&&!Array.isArray(s))?s:{};};
+   const put=s=>{try{localStorage.setItem(SK,JSON.stringify(s));return true;}catch(e){return false;}};
+   const str=v=>typeof v==='string'?v:'',obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+   // Textele studiului ghidat, luate la construire din laborator-pilot/studiu/ (o singură sursă).
+   const FRAG="Odată, vara, pe-aproape de Moși, mă furișez din casă și mă duc, ziua miaza-mare, la moș Vasile, fratele tatei cel mai mare, să fur niște cireșe; căci numai la dânsul și încă la vro două locuri din sat era câteun cireș văratic, care se cocea-pălea de Duminica Mare. Și mă chitesc eu în mine, cum s-o dau, ca să nu mă prindă. Intru mai întâi în casa omului și mă fac a cere pe Ioan, să ne ducem la scăldat.\n— Nu-i acasă Ion, zise mătușa Mărioara; s-a dus cu moșu-tău Vasile sub cetate, la o chiuă din Codreni, s-aducă niște sumani.\nCăci trebuie să vă spun că la Humulești torc și fetele și băieții, și femeile și bărbații; și se fac multe giguri de sumani, și lăi, și de noaten, care se vând și pănură, și cusute; și acolo, pe loc, la negustori armeni, veniți înadins din alte târguri: Focșani, Bacău, Roman, Târgu-Frumos, și de pe aiurea, precum și pe la iarmaroace în toate părțile. Cu asta se hrănesc mai mult humuleștenii, răzeși fără pământuri, și cu negustoria din picioare: vite, cai, porci, oi, brânză, lână, oloi, sare și făină de păpușoi; sumane mari, genunchere și sărdace; ițari, bernevici, cămeșoaie, lăicere și scorțuri înflorite; ștergare din borangic alese, și alte lucruri, ce le duceau lunea în târg de vânzare, sau joia pe la mănăstirile de maice, cărora le vine cam peste mână târgul.\n— Apoi dar, mai rămâi sănătoasă, mătușă Mărioară! vorba de dinioarea; și-mi pare rău că nu-i vărul Ion acasă, că tare-aș fi avut plăcere să ne scăldăm împreună... Dar în gândul meu: „Știi c-am nimerit-o? bine că nu-s acasă; și, de n-ar veni degrabă, și mai bine-ar fi!...“\nȘi, scurt și cuprinzător, sărut mâna mătușei, luându-mi ziua bună, ca un băiat de treabă, ies din casă cu chip că mă duc la scăldat, mă șupuresc pe unde pot și, când colo, mă trezesc în cireșul femeii și încep a cărăbăni la cireșe în sân, crude, coapte, cum se găseau. Și cum eram îngrijit și mă sileam să fac ce-oi face mai degrabă, iaca mătușa Mărioara, c-o jordie în mână, la tulpina cireșului.\n— Dar bine, ghiavole, aici ți-i scăldatul? zise ea, cu ochii holbați la mine; coboară-te jos, tâlharule, că te-oi învăța eu!\nDar cum să te cobori, căci jos era prăpădenie! Dacă vede ea și vede că nu mă dau, zvârr! de vro două-trei ori cu bulgări în mine, dar nu mă chitește. Apoi începe a se aburca pe cireș în sus, zicând: „Stai, măi porcane, că te căptușește ea, Mărioara, acuș!“ Atunci eu mă dau iute pe-o creangă, mai spre poale, și odată fac zup! în niște cânepă, care se întindea de la cireș înainte și era crudă și până la brâu de naltă. Și nebuna de mătușa Mărioara, după mine, și eu fuga iepurește prin cânepă, și ea pe urma mea, până la gardul din fundul grădinii, pe care neavând vreme să-l sar, o cotigeam înapoi, iar prin cânepă, fugind tot iepurește, și ea după mine până-n dreptul ocolului pe unde-mi era iar greu de sărit; pe de lături iar gard, și hârsita de mătușă nu mă slăbea din fugă nici în ruptul capului! Cât pe ce să pună mâna pe mine! Și eu fuga, și ea fuga, și eu fuga, și ea fuga, până ce dăm cânepa toată palancă la pământ; căci, să nu spun minciuni, erau vro zece-douăsprezece prăjini de cânepă, frumoasă și deasă cum îi peria, de care nu s-a ales nimica. Și după ce facem noi trebușoara asta, mătușa, nu știu cum, se încâlcește prin cânepă, ori se împiedică de ceva, și cade jos. Eu, atunci, iute mă răsucesc într-un picior, fac vro două sărituri mai potrivite, mă azvârl peste gard, de parcă nici nu l-am atins, și-mi pierd urma, ducându-mă acasă și fiind foarte cuminte în ziua aceea....\nDar mai în deseară, iaca și moș Vasile, cu vornicul și paznicul, strigă pe tata la poartă, îi spun pricina și-l cheamă să fie de față când s-a ispăși cânepa și cireșele... căci, drept vorbind, și moș Vasile era un cărpănos ș-un pui de zgârie-brânză, ca și mătușa Mărioara. Vorba ceea: „A tunat și i-a adunat“. Însă degeaba mai clămpănesc eu din gură: cine ce are cu munca omului? Stricăciunea se făcuse, și vinovatul trebuia să plătească. Vorba ceea: „Nu plătește bogatul, ci vinovatul“. Așa și tata: a dat gloabă pentru mine, și pace bună! Și după ce-a venit el rușinat de la ispașă, mi-a tras o chelfăneală ca aceea, zicând:\n— Na! satură-te de cireșe! De-amu să știi că ți-ai mâncat liftiria de la mine, spânzuratule! Oare multe stricăciuni am să mai plătesc eu pe urma ta?";
+   const PASAJ="Nu știu alții cum sunt, dar eu, când mă gândesc la locul nașterii mele, la casa parinteascã din Humulești, la stâlpul hornului unde lega mama o șfară cu motocei la capăt, de crăpau mâțele jucându-se cu ei, la prichiciul vetrei cel humuit, de care mă țineam când începusem a merge copăcel, la cuptorul pe care mă ascundeam, când ne jucam noi, băieții, de-a mijoarca, și la alte jocuri și jucării pline de hazul și farmecul copilăresc, parcă-mi saltă și acum inima de bucurie! Și, Doamne, frumos era pe atunci, căci și părinții, și frații și surorile îmi erau sănătoși, și casa ne era îndestulată, și copiii și copilele megieșilor erau de-a pururea în petrecere cu noi, și toate îmi mergeau după plac, fără leac de supărare, de parcă era toată lumea a mea!\nȘi eu eram vesel ca vremea cea bună și sturlubatic și copilăros ca vântul în tulburarea sa.\nȘi mama, care era vestită pentru năzdrăvăniile sale, îmi zicea cu zâmbet uneori, când începea a se ivi soarele dintre nori după o ploaie îndelungată: „Ieși, copile cu părul bălan, afară și râde la soare, doar s-a îndrepta vremea“ și vremea se îndrepta după râsul meu...\nȘtia, vezi bine, soarele cu cine are de-a face, căci eram feciorul mamei, care și ea cu adevărat că știa a face multe și mari minunății: alunga nourii cei negri de pe deasupra satului nostru și abătea grindina în alte părți, înfingând toporul în pământ, afară, dinaintea ușii; închega apa numai cu două picioare de vacă, de se încrucea lumea de mirare; bătea pământul, sau peretele, sau vrun lemn, de care mă păleam la cap, la mână sau la picior, zicând: „Na, na!“, și îndată-mi trecea durerea... când vuia în sobă tăciunele aprins, care se zice că făce a vânt și vreme rea, sau când țiuia tăciunele, despre care se zice că te vorbește cineva de rău, mama îl mustra acolo, în vatra focului, și-l buchisa cu cleștele, să se mai potolească dușmanul; și mai mult decât atâta: oleacă ce nu-i venea mamei la socoteală căutătura mea, îndată pregătea, cu degetul îmbălat, puțină tină din colbul adunat pe opsasul încălțării ori, mai în grabă, lua funingine de la gura sobei, zicând: „Cum nu se deoache călcâiul sau gura sobei, așa să nu mi se deoache copilașul“ și-mi făcea apoi câte-un benchi boghet în frunte, ca să nu-și prăpădească odorul!... și altele multe încă făcea...\nAșa era mama în vremea copilăriei mele, plină de minunății, pe cât mi-aduc aminte , și-mi aduc bine aminte, căci brațele ei m-au legănat când îi sugeam țâța cea dulce și mă alintam la sânu-i, gângurind și uitându-mă în ochi-i cu drag! Și sânge din sângele ei și carne din carnea ei am împrumutat, și a vorbi de la dânsa am învățat. Iar înțelepciunea de la Dumnezeu, când vine vremea de a pricepe omul ce-i bine și ce-i rău.\nDar vremea trecea cu amăgeli, și eu creșteam pe nesimțite, și tot alte gânduri îmi zburau prin cap, și alte plăceri mi se deșteptau în suflet, și, în loc de înțelepciune, mă făceam tot mai neastâmpărat, și dorul meu era acum nemărginit; căci sprințar și înșelător este gândul omului, pe ale cărui aripi te poartă dorul necontenit și nu te lasă în pace, până ce intri în mormânt!\nÎnsă vai de omul care se ia pe gânduri! Uite cum te trage pe furiș apa la adânc, și din veselia cea mai mare cazi deodată în urâcioasa întristare!\nHai mai bine despre copilărie să povestim, căci ea singură este veselă și nevinovată. Și, drept vorbind, acesta-i adevărul.\nCe-i pasă copilului când mama și tata se gândesc la neajunsurile vieții, la ce poate să le aducă ziua de mâine, sau că-i frământă alte gânduri pline de îngrijire. Copilul, încălecat pe bățul său, gândește că se află călare pe un cal de cei mai strașnici, pe care aleargă, cu voie bună, și-l bate cu biciul și-l strunește cu tot dinadinsul, și răcnește la el din toată inima, de-ți ia auzul; și de cade jos, crede că l-a trântit calul, și pe băț își descărca mânia în toată puterea cuvântului...\nAșa eram eu la vârsta cea fericită, și așa cred că au fost toți copiii, de când îi lumea asta și pământul, măcar să zică cine ce-a zice.\nCând mama nu mai putea de obosită și se lăsa câte oleacă ziua, să se odihnească, noi, băieții, tocmai atunci ridicam casa în slăvi. Când venea tata noaptea de la pădure din Dumesnicu, înghețat de frig și plin de promoroacă, noi îl speriam sărindu-i în spate pe întuneric. Și el, cât era de ostenit, ne prindea câte pe unul, ca la „baba-oarba“, ne ridica în grindă, zicând: „'tâta mare!“ și ne săruta mereu pe fiecare. Iar după ce se aprindea opaițul, și tata se punea să mănânce, noi scoteam mâțele de prin ocnițe și cotruță și le flocăiam și le șmotream dinaintea lui, de le mergea colbul; și nu puteau scăpa bietele mâțe din mâinile noastre până ce nu ne zgârâiau și ne stupeau ca pe noi.\n— Încă te uiți la ei, bărbate, zicea mama, și le dai paiale! Așă-i?... Ha, ha! bine v-au mai făcut, pughibale spurcate ce sunteți! Că nici o lighioaie nu se poate aciua pe lângă casă de răul vostru. Iaca, dacă nu v-am săcelat astăzi, faceți otrocol prin cele mâțe și dați la om ca câinii prin băț. Ăra! d-apoi aveți la știință că vă prea întreceți cu dedeochiul! Acuș iau varga din coardă și vă croiesc de vă merg petecele!\n— Ia lasă-i și tu, măi nevastă, lasă-i, că se bucură și ei de venirea mea, zicea tata, dându-ne huța. Ce le pasă? Lemne la trunchi sunt; slănină și făină în pod este de-a volna; brânză în putină, asemene; curechi în poloboc, slavă Domnului! Numai de-ar fi sănătoși să mănânce și să se joace acum, cât îs mititei; că le-a trece lor zburdăciunea când or fi mai mari și i-or lua grijile înainte; nu te teme, că n-or scăpa de asta. Ș-apoi nu știi că este-o vorbă: „Dacă-i copil, să se joace; dacă-i cal, să tragă; și dacă-i popă, să citească...“\n— Ție, omule, zise mama, așa ți-i a zice, că nu șezi cu dânșii în casă toată ziulica, să-ți scoată peri albi, mânca-i-ar pământul să-i mănânce, Doamne, iartă-mă! De-ar mai veni vara, să se mai joace și pe-afară, că m-am săturat de ei ca de mere pădurețe! Câte drăcării le vin în cap, toate le fac. Când începe a toca la biserică, Zahei al tău cel cuminte fuga și el afară și începe a toca în stative, de pârâie pereții casei și duduie fereștile. Iar stropșitul de Ion, cu talanca de la oi, cu cleștele și cu vătrarul, face o hodorogeală și un tărăboi, de-ți ia auzul. Apoi își pun câte-o țoală în spate și câte-un coif de hârtie în cap și cântă „aleluia“ și „Doamne miluiește, popa prinde pește“, de te scot din casă. Și asta în toate zilele de câte două-trei ori, de-ți vine, câteodată, să-i coșești în bătaie, dac-ai sta să te potrivești lor.\n— 'Poi dă, măi femeie, tot ești tu bisericoasă, de s-a dus vestea; încaltea ți-au făcut și băieții biserică aici pe loc, după cheful tău, măcar că-ți intră biserica în casă, de departe ce-i... De-amu puneți-vă pe făcut privigheri de toată noaptea și parascovenii câte vă place, măi băieți; dacă vi-i voia să vă dea mă-ta în toate zilele numai colaci de cei unși cu miere de la „Patruzeci de sfinți“ și colivă cu miez de nucă.\n— Ei, apoi! minte ai, omule? Mă miram eu, de ce-s și ei așa de cuminți, mititeii; că tu le dai nas și le ții hangul. Ia privește-i cum stau toți treji și se uită țintă în ochii noștri, parcă au de gând să ne zugrăvească. Ian să-i fi sculat la treabă, ș-apoi să-i vezi cum se codesc, se drâmboiesc și se sclifosesc, zise mama. Hai! la culcat, băieți, că trece noaptea; vouă ce vă pasă, când aveți demâncare sub nas!\nȘi după ce ne culcam cu toții, noi, băieții, ca băieții, ne luam la hârjoană, și nu puteam adormi de incuri, până ce era nevoită biata mamă să ne facă musai câte-un șurub, două prin cap și să ne dea câteva tapangele la spinare. Și tata, săturându-se câteodată de atâta hălăgie, zicea mamei:\n— Ei, taci, taci! ajungă-ți de-amu, herghelie! Știu că doar nu-s babe, să chirotească din picioare!\nÎnsă mama ne mai da atunci câteva pe deasupra, și mai îndesate, zicând:\n— Na-vă de cheltuială, ghiavoli ce sunteți! Nici noaptea să nu mă pot odihni de incotele voastre?\nȘi numai așa se putea liniști biata mamă de răul nostru, biată să fie de păcate! Ș-apoi socotiți că se mântuia numai cu-atâta? Ți-ai găsit! A doua zi dis-dimineață le începeam din capăt; și iar lua mama nănașa, din coardă, și iar ne jnăpăia, dar noi parcă bindiseam de asta?... Vorba ceea: „Pielea rea și răpănoasă ori o bate, ori o lasă“.\nȘi câte nu ne venea în cap, și câte nu făceam cu vârf și îndesate, mi-aduc aminte de parcă acum mi se întâmplă.\nMai pasă de ține minte toate cele și acum așa, dacă te slujește capul, bade Ioane.\nLa Crăciun, când tăia tata porcul și-l pârlea, și-l opărea, și-l învelea iute cu paie, de-l înnădușa, ca să se poată rade mai frumos, eu încălecam pe porc deasupra paielor și făceam un chef de mii de lei, știind că mie are să-mi dea coada porcului s-o frig și beșica s-o umplu cu grăunțe, s-o umflu și s-o zurăiesc după ce s-a usca; ș-apoi vai de urechile mamei, până ce nu mi-o spărgea de cap!\nȘi, să nu-mi uit cuvântul! Odată, la un Sfântul Vasile, ne prindem noi vro câțiva băieți din sat să ne ducem cu plugul; căci eram și eu mărișor acum, din păcate. Și în ajunul Sfântului Vasile toată ziua am stat de capul tatei, să-mi facă și mie un buhai ori, de nu, batăr un harapnic.\n— Doamne, ce harapnic ți-oi da eu, zise tata de la o vreme. N-ai ce mânca la casa mea? Vrei să te bușască cei nandralăi prin omăt? Acuș te descalț!\nVăzând eu că mi-am aprins paie-n cap cu asta, am șterpelit-o de-acasă numai cu beșica cea de porc, nu cumva să-mi ia tata ciubotele și să rămân de rușine înaintea tovarășilor. Și nu știu cum s-a întâmplat, că nici unul din tovarăși n-avea clopot. Talanca mea era acasă, dar mă puteam duce s-o iau? În sfârșit, facem noi ce facem și sclipuim de colè o coasă ruptă, de ici o cârceie de tânjală, mai un vătrar cu belciug, mai beșica cea de porc a mea, și, pe după toacă, ne pornim pe la case. Ș-o luăm noi de la popa Oșlobanu, tocmai din capul satului din sus, cu gând să umblăm tot satul... Când colo, popa tăia lemne la trunchi afară și, cum a văzut că ne așezăm la fereastră și ne pregătim de urat, a început a ne trage câteva nașteri îndesate și a zice:\n— De-abia s-au culcat găinile, și voi ați început? Ia stați oleacă, blestemaților, să vă dau eu!\nNoi, atunci, am pârlit-o la fugă. Iar el, zvârr! cu o scurtătură în urma noastră, căci era om hursuz și pâclișit popa Oșlobanu. Și din spaima ceea, am fugit noi mai jumătate de sat înapoi, fără să avem când îi zice popii: „Drele pe podele și bureți pe pereți; câte pene pe cucoși, atâția copii burduhoși“, cum obicinuiesc a zice plugarii pe la casele ce nu-i primesc.\n— Măi, al dracului venetic și ceapcân de popă! zicem noi, după ce ne adunăm toți la un loc, înghețați de frig și speriați. Cât pe ce era să ne ologească boaita cea îndrăcită, vedea-l-am dus pe năsălie la biserica Sfântului Dumitru de sub cetate, unde slujește; curat Ucigă-l-crucea l-a colăcit să vie și să-și facă budihacea casă la noi în sat. Ferească Dumnezeu să fie preoții noștri așa, că nu te-ai mai înfrupta cu nimica de la biserică în vecii vecilor! Și până-l mai menim noi pe popa, până-l mai boscorodim, până una alta, amurgește bine.\n— Ei, amu, ce-i de făcut? Hai să intrăm ici, în ograda asta, zise Zaharia lui Gâtlan, că ne trecem vremea stând în mijlocul drumului.\nȘi intrăm noi la Vasile-Aniței și ne așezăm la fereastră după obicei. Dar parcă naiba vrăjește: cela nu sună coasa, că-i e frig; celuia că-i îngheață mâinile pe cârceie; văru-meu Ion Mogorogea, cu vătrarul subsuoară, se punea de pricină că nu ură, și numa-ți crăpa inima-n tine de necaz!\n— Ură tu, măi Chiriece, zic eu lui Goian; și noi, măi Zaharie, să pufnim din gură ca buhaiul; iar iștialalți să strige: hăi, hăi!\nȘi-odată și începem. Și ce să vezi? Unde nu se ia hapsâna de nevasta lui Vasile-Aniței cu cociorva aprinsă după noi, căci tocmai atunci trăgea focul, să dea colacii în cuptor.\n— Vai, aprinde-v-ar focul, să vă aprindă! zise ea, burzuluită grozav; dar cum se cheamă asta? În obrazul cui v-a învățat!...\nAtunci noi, la fugă, băieți, mai dihai decât la popa Oșlobanu... „Dar bun pocinog a mai fost ș-aista, zicem noi, oprindu-ne în răscrucile drumului din mijlocul satului, aproape de biserică. Încă una-două de aiestea, și ne scot oamenii din sat afară ca pe niște lăieși. Mai bine să mergem la culcare“. Și după ce ne arvonim noi și pe la anul, cu jurământ, să umblăm tot împreună, ne-am despărțit unul de altul, răbegiți de frig și hămesiți de foame, și hai fiecare pe la casa cui ne are, că mai bine-i pare. Și iaca așa ne-a fost umblarea cu plugul în anul acela.\nD-apoi cu smântânitul oalelor, ce calamandros făceam!\nCând punea mama laptele la prins, eu, fie post, fie câșlegi, de pe-a doua zi și începeam a linchi grosciorul de pe deasupra oalelor; și tot așa în toate zilele, până ce dam de chișleag. Și când căuta mama să smântânească oalele, smântânește, Smarandă, dacă ai ce...\n— Poate c-au luat strigoaicele mana de la vaci, mămucăi, ziceam eu, șezând închincit și cu limba scoasă afară dinaintea mamei, jos lângă oale.\n— Doamne, prinde-l-voi strigoiul cela odată la oala cu smântână, zicea mama, uitându-se lung la mine, ș-apoi las'! Nănașa din grindă are să-i știe de știre, de nu l-or putea scoate din mâna mea tot neamul strigoilor și al strigoaicelor din lume!... Se cunoaște el strigoiul, care a mâncat smântâna, de pe limbă... Urât mi-a fost în viața mea omul viclean și lingău, drept să-ți spun, dragul mamei! Și să știi de la mine că Dumnezeu n-ajută celui care umblă cu furtișag, fie lucru de purtat, fie de-a mâncării, fie ori de ce-a fi.\n„Ei, apoi! unde-o plesnește mama și unde crapă!“ zic eu în gândul meu, că doar tot nu eram așa de prost până pe-acolo, să nu pricep atâta lucru.\nD-apoi cu moș Chiorpec ciubotarul, megieșul nostru, ce necaz aveam! Ba adică, drept vorbind, el avea necaz cu mine; căci una-două, mă duceam la om și-l tot sucăleam să-mi dea curele, ca să-mi fac bici. Și cele mai de multe ori găseam pe moș Chiorpec răbuind ciubotele cu dohot de cel bun, care făcea pielea cum îi bumbacul. Și dacă vedea omul și vedea că nu se poate descotorosi de mine cu vorbe, mă lua frumușel de bărbie cu mâna stângă, iar cu cea dreaptă muia feleștiocul în strachina cu dohot și-mi trăgea un pui de răbuială ca aceea pe la bot, de-i bufnea râsul pe toți ucenicii din ciubotărie. Și când îmi da drumul, mă duceam tot într-o fugă acasă la mama, plângând și stupind în dreapta și în stânga.\n— Uite, mamă, Chiorpecul dracului, ce mi-a făcut!...\n— Doamne, parcă l-am învățat eu, zicea mama, cu părere de bine; am să-l cinstesc, zău așa, când l-oi întâlni; că șezi lipcă unde te duci și scoți sufletul din om cu obrăzniciile tale, ușernic ce ești!\nDacă auzeam așa, mă spălam binișor pe la gură și-mi căutam de nevoie... Și cum uitam ciuda, fuga iar la moș Chiorpec după curele! Și el, când mă vedea intrând pe ușă, îmi zicea cu chef: „He, he! bine-ai venit, nepurcele!“ Și iar mă răbuia, făcându-mă de râs; și eu iar fugeam acasă, plângând, stupind și blestemându-l. Și mama avea un chin cu mine din pricina asta...\n— Of! De-ar veni iarna, să te mai dau odată la școală undeva, zicea mama, și să cer dascălului să-mi dea numai pielea și ciolanele de pe tine.";
+   const QS={"1": {"q": "De ce intră povestitorul mai întâi în casa mătușii, în loc să meargă direct la cireș?", "ref": "Ca să nu fie prins: se preface că își caută vărul ca să meargă împreună la scăldat."}, "2": {"q": "De ce se bucură povestitorul, în gând, că vărul lui nu e acasă?", "ref": "Pentru că, fără văr și fără unchi acasă, poate fura cireșele mai ușor; ar vrea chiar să nu vină degrabă."}, "3": {"q": "Ce face povestitorul după ce își ia rămas-bun de la mătușa?", "ref": "Iese prefăcându-se că merge la scăldat, se strecoară până în cireș și pune cireșe în sân, crude și coapte."}, "4": {"q": "De ce nu coboară povestitorul din cireș atunci când mătușa îi cere să coboare?", "ref": "Pentru că jos îl aștepta mătușa cu o jordie, deci ar fi fost bătut („jos era prăpădenie”)."}, "5": {"q": "Ce face mătușa după ce vede că băiatul nu coboară din cireș?", "ref": "Aruncă de două-trei ori cu bulgări în el, fără să-l nimerească, apoi începe să urce în cireș după el."}, "6": {"q": "Cum coboară povestitorul din cireș când mătușa începe să urce, și unde ajunge?", "ref": "Trece pe o creangă mai joasă și sare într-o cânepă crudă, înaltă până la brâu, de lângă cireș."}, "7": {"q": "De ce se întoarce povestitorul prin cânepă când ajunge la gardul din fundul grădinii?", "ref": "Pentru că n-are timp să sară gardul; mătușa e chiar în urma lui."}, "8": {"q": "Cum scapă povestitorul, până la urmă, de mătușa care îl fugărea prin cânepă?", "ref": "Mătușa se încurcă în cânepă sau se împiedică și cade; atunci el sare peste gard și fuge acasă."}, "9": {"q": "De ce vin seara oamenii la poarta tatălui povestitorului?", "ref": "Ca să-l cheme pe tată să fie de față la socotirea pagubei (cânepa și cireșele), pe care trebuie s-o plătească."}, "10": {"q": "Ce face tatăl după ce se întoarce de la socotirea pagubei?", "ref": "Vine rușinat și îl bate pe băiat, spunându-i să se sature de cireșe și întrebând câte pagube va mai plăti din cauza lui."}, "11": {"q": "De ce era căutat cireșul la care se duce povestitorul?", "ref": "Era un cireș timpuriu, care se cocea de Duminica Mare; în sat mai erau doar două-trei asemenea cireși."}, "12": {"q": "Ce face mătușa când îl găsește pe băiat în cireș?", "ref": "Vine cu o jordie la tulpina cireșului, îl întreabă dacă acolo îi e scăldatul și îi cere să coboare, amenințându-l."}, "13": {"q": "De ce se grăbește povestitorul când culege cireșele?", "ref": "Era îngrijorat să nu fie prins; voia să termine cât mai repede, așa că lua cireșe crude și coapte deopotrivă."}, "14": {"q": "Ce se întâmplă cu cânepa în urma fugăriței?", "ref": "E culcată toată la pământ: zece-douăsprezece prăjini de cânepă frumoasă și deasă, din care nu s-a ales nimic."}, "15": {"q": "De ce nu poate scăpa povestitorul nici pe lângă ocol?", "ref": "Acolo era greu de sărit, iar pe laturi era tot gard; mătușa nu-l slăbea din fugă."}, "16": {"q": "Ce spune povestitorul despre munca și negoțul oamenilor din Humulești, când pomenește de sumani?", "ref": "Acolo torc toți, femei și bărbați, fete și băieți; fac sumane, lăi și pănură, pe care le vând negustorilor armeni veniți din alte târguri și pe la iarmaroace. Din asta și din negustorie trăiesc mai mult humuleștenii, răzeși fără pământ."}, "17": {"q": "Cine vine seara la poarta tatălui împreună cu unchiul, ce îi spun și de ce îl cheamă?", "ref": "Vornicul și paznicul; îi spun pricina și îl cheamă să fie de față la socotirea pagubei (cânepa și cireșele)."}, "18": {"q": "Cum îi descrie povestitorul pe unchiul și pe mătușa lui când vin oamenii la poartă?", "ref": "Ca pe niște zgârciți („cărpănoși”, „zgârie-brânză”), dar recunoaște că paguba se făcuse și trebuia plătită."}, "19": {"q": "De ce plătește tatăl gloaba, deși povestitorul se plânge de zgârcenia unchiului?", "ref": "Pentru că stricăciunea se făcuse și vinovatul trebuie să plătească („Nu plătește bogatul, ci vinovatul”); tatăl plătește pentru fiul lui."}, "20": {"q": "Cum explică mătușa lipsa vărului de acasă?", "ref": "S-a dus cu tatăl lui sub cetate, la o chiuă din Codreni, ca să aducă niște sumani."}};
+   const RULE='Răspunde într-un singur enunț, fără titlu sau listă.';
+   const two=n=>String(n).padStart(2,'0');
+   const stamp=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes());
+   const shuffle=a=>{const r=new Uint32Array(a.length);try{crypto.getRandomValues(r);}catch(e){for(let i=0;i<r.length;i++)r[i]=Math.floor(Math.random()*4294967296);}
+     for(let i=a.length-1;i>0;i--){const j=r[i]%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+   let S=load();
+   const guided=()=>(S.alegere||'ghidat')==='ghidat';
+   const parse=c=>{const m=str(c).match(/^întrebarea (\d+) · (.+)$/);return m?{n:+m[1],c:m[2]}:null;};
+   const letterOf=c=>{const m=str(c&&c.nume).trim().match(/^([A-Za-z])(?=$|[\s·.:,;)\-–—])/);return m?m[1].toUpperCase():null;};
+   // celulele cerute de planul fixat (întrebările 1..n × literele condițiilor); null dacă planul fixat nu e păstrat ca date
+   const expected=()=>{const p=obj(S.fixat)&&obj(S.fixat.plan)?S.fixat.plan:null;if(!p)return null;
+     const ls=(Array.isArray(p.conditii)?p.conditii:[]).filter(c=>obj(c)&&str(c.nume).trim()).map(letterOf);
+     if(!ls.length||ls.some(x=>!x)||![10,20].includes(p.cazuri))return null;const e=[];for(let i=1;i<=p.cazuri;i++)ls.forEach(l=>e.push('întrebarea '+i+' · '+l));return e.sort().join('|');};
+   let why='';
+   const order=()=>{const o=Array.isArray(S.ordine)?S.ordine:[];why='';
+     if(!(o.length&&o.every(x=>parse(x))&&new Set(o).size===o.length)){why='stricat';return null;}
+     const e=expected();if(e!==null&&o.slice().sort().join('|')!==e){why='diferit';return null;}return o;};
+   const D=()=>obj(S.date)?S.date:{};
+   const cell=k=>obj(D()[k])?D()[k]:{};
+   const closed=k=>{const d=cell(k);return !!str(d.raspuns).trim()||d.esuat===2;};
+   const list=k=>Array.isArray(S[k])?S[k].filter(obj):[];
+   const message=k=>{const p=parse(k),q=QS[p.n];if(!q)return '';
+     if(p.c==='A')return RULE+'\n\n'+FRAG+'\n\n'+q.q;
+     if(p.c==='B')return RULE+'\n\n'+PASAJ+'\n'+FRAG+'\n\n'+q.q;
+     if(p.c==='C')return PASAJ+'\n'+FRAG+'\n\n'+q.q;return '';};
+   const canMsg=k=>guided()&&!!message(k);
+   // scrie doar cheile proprii, pe starea proaspătă din stocare
+   const write=fn=>{const cur=load();if(!obj(cur.fixat))return false;fn(cur);cur.t=Date.now();const ok=put(cur);S=load();return ok;};
+   const addAb=(s,text)=>{const d=new Date();if(!Array.isArray(s.abateri))s.abateri=[];s.abateri.push({data:stamp(d),iso:d.toISOString(),text});};
+   const copy=(text,msgEl,fallback)=>{const show=()=>{fallback.hidden=false;fallback.value=text;fallback.focus();fallback.select();msgEl.textContent='Copierea automată n-a mers: textul e selectat mai jos; copiază-l tu.';};
+     try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{fallback.hidden=true;msgEl.textContent='Copiat.';},show);}else show();}catch(e){show();}};
+
+   // jurnalul
+   const norm=t=>str(t).trim().toLowerCase().replace(/\s+/g,' ');
+   const session=(a,m,stop)=>{const d=new Date();const ok=write(s=>{if(!Array.isArray(s.jurnal))s.jurnal=[];s.jurnal.push({data:stamp(d),iso:d.toISOString(),aplicatia:a,model:m});
+       if(stop){const f=s.jurnal[0];s.oprit={data:stamp(d),iso:d.toISOString(),motiv:'față de prima sesiune, s-a schimbat aplicația sau modelul ('+str(f.aplicatia)+' · '+str(f.model)+' → '+a+' · '+m+')'};addAb(s,'Seria oprită: '+s.oprit.motiv+'.');}});
+     $('j-msg').textContent=ok?(stop?'Seria s-a oprit; abaterea e notată.':'Sesiune începută: '+stamp(d)+'.'):'N-a putut fi salvat în acest browser.';$('j-diff').hidden=true;render();};
+   $('j-add').onclick=()=>{const a=$('j-app').value.trim(),m=$('j-model').value.trim();
+     if(!a||!m){$('j-msg').textContent='Scrie aplicația și modelul afișat.';return;}
+     const J=list('jurnal');
+     if(J.length&&(norm(J[0].aplicatia)!==norm(a)||norm(J[0].model)!==norm(m))){$('j-diff-text').textContent='Față de prima sesiune, s-a schimbat aplicația sau modelul ('+str(J[0].aplicatia)+' · '+str(J[0].model)+'). Ce s-a întâmplat?';$('j-diff').hidden=false;$('j-msg').textContent='';return;}
+     session(a,m,false);};
+   $('j-stop').onclick=()=>{const a=$('j-app').value.trim(),m=$('j-model').value.trim();if(a&&m)session(a,m,true);};
+   $('j-fix').onclick=()=>{$('j-diff').hidden=true;$('j-msg').textContent='Corectează câmpurile; n-am salvat nimic.';$('j-model').focus();};
+   // abaterile
+   $('a-add').onclick=()=>{const t=$('a-text').value.trim();if(!t)return;if(write(s=>addAb(s,t))){$('a-text').value='';}render();};
+   // conversațiile
+   const stopped=()=>obj(S.oprit);
+   const next=()=>{const o=order();return o?o.find(k=>!closed(k)):undefined;};
+   $('c-copy').onclick=()=>{const k=next();if(k&&canMsg(k))copy(message(k),$('c-copy-msg'),$('c-fallback'));};
+   $('c-save').onclick=()=>{const k=next();if(!k||stopped())return;const v=$('c-answer').value;
+     if(!list('jurnal').length){$('c-msg').textContent='Începe întâi o sesiune în jurnal (pasul 1).';return;}
+     if(!v.trim()){$('c-msg').textContent='Lipește răspunsul întreg înainte să salvezi.';return;}
+     const ok=write(s=>{if(!obj(s.date))s.date={};const d=obj(s.date[k])?s.date[k]:{};d.raspuns=v;d.t=Date.now();d.sesiune=Array.isArray(s.jurnal)?s.jurnal.length:0;s.date[k]=d;});
+     if(ok){$('c-answer').value='';$('c-fallback').hidden=true;$('c-copy-msg').textContent='';$('c-msg').textContent='Salvat: '+k+'.';}else $('c-msg').textContent='N-a putut fi salvat în acest browser. Copiază datele înainte să continui.';
+     render();};
+   $('c-fail').onclick=()=>{const k=next();if(!k||stopped())return;let n=0;
+     if(!list('jurnal').length){$('c-msg').textContent='Începe întâi o sesiune în jurnal (pasul 1).';return;}
+     const ok=write(s=>{if(!obj(s.date))s.date={};const d=obj(s.date[k])?s.date[k]:{};d.esuat=(d.esuat>=1?2:1);n=d.esuat;s.date[k]=d;
+       addAb(s,n===1?k+': conversație eșuată; o singură repetare, în conversație nouă, cu același mesaj.':k+': a eșuat și la repetare; nota celulei: neclar.');});
+     if(!ok){$('c-msg').textContent='Browserul n-a salvat eșecul și abaterea. Păstrează ce ai scris și reîncearcă, înainte să repeți conversația.';return;}
+     $('c-msg').textContent=n===1?'Notat ca abatere. Repetă o singură dată, într-o conversație nouă, cu același mesaj.':'A eșuat de două ori: celula se închide ca „neclar”, fără răspuns. Treci la următoarea.';$('c-answer').value='';render();};
+
+   // notarea în orb
+   const NOTE=[['da','Da: forma cerută'],['nu','Nu'],['neclar','Neclar']],COR=[['da','Da'],['nu','Nu']];
+   let pos=0,pick={};
+   const blind=()=>{const o=order();if(!o)return null;const want=o.filter(k=>str(cell(k).raspuns).trim()).sort();
+     const b=Array.isArray(S.orb)?S.orb:[];return (b.length===want.length&&b.slice().sort().join('|')===want.join('|'))?b:null;};
+   const scored=k=>{const d=cell(k);return ['da','nu','neclar'].includes(d.nota)&&['da','nu'].includes(d.corect);};
+   const allScored=()=>{const o=order();return !!o&&o.every(k=>cell(k).esuat===2&&!str(cell(k).raspuns).trim()||scored(k));};
+   const pills=(host,opts,key)=>{host.textContent='';opts.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='pill'+(pick[key]===v?' sel':'');b.textContent=l;b.setAttribute('aria-pressed',pick[key]===v?'true':'false');
+     b.onclick=()=>{pick[key]=v;pills(host,opts,key);};host.appendChild(b);});};
+   const showBlind=()=>{const b=blind();if(!b)return;if(pos<0)pos=0;if(pos>=b.length)pos=b.length-1;const k=b[pos],d=cell(k),p=parse(k),q=QS[p.n];
+     pick={nota:d.nota,corect:d.corect};$('o-progress').textContent='Răspunsul '+(pos+1)+' din '+b.length+' · notate: '+b.filter(scored).length;
+     $('o-q').textContent='';const t=document.createElement('b');
+     if(guided()&&q){t.textContent='Întrebarea '+p.n+': '+q.q;const r=document.createElement('span');r.className='hint';r.textContent=' Răspunsul de referință, pentru „corect”: '+q.ref+' Corect: răspunsul conține ideea, chiar cu alte cuvinte, și nu contrazice fragmentul; detaliile adevărate în plus nu contează.';$('o-q').append(t,document.createElement('br'),r);}
+     else{t.textContent='Întrebarea '+p.n;$('o-q').append(t);}
+     $('o-answer').value=str(d.raspuns);$('o-obs').value=str(d.observatie);pills($('o-nota'),NOTE,'nota');pills($('o-corect'),COR,'corect');$('o-prev').disabled=pos===0;$('o-msg').textContent='';};
+   $('o-save').onclick=()=>{const b=blind();if(!b)return;const k=b[pos];
+     if(!pick.nota||!pick.corect){$('o-msg').textContent='Alege nota și precizează dacă răspunsul e corect.';return;}
+     if(!write(s=>{const d=s.date[k];d.nota=pick.nota;d.corect=pick.corect;d.observatie=$('o-obs').value;})){$('o-msg').textContent='Browserul n-a salvat nota. Reîncearcă.';return;}
+     const nx=b.findIndex(x=>!scored(x));pos=nx<0?pos:nx;render();};
+   $('o-prev').onclick=()=>{pos--;showBlind();};
+
+   // tabelul, după notare
+   const table=()=>{const o=order(),host=$('t-box');host.textContent='';
+     const qs=[...new Set(o.map(k=>parse(k).n))].sort((a,b)=>a-b),cs=[...new Set(o.map(k=>parse(k).c))].sort();
+     const tb=document.createElement('table');tb.className='res';const th=document.createElement('tr');['Întrebarea'].concat(cs).forEach(h=>{const c=document.createElement('th');c.textContent=h;th.appendChild(c);});
+     const head=document.createElement('thead');head.appendChild(th);tb.appendChild(head);const body=document.createElement('tbody');
+     const val=k=>{const d=cell(k);if(!str(d.raspuns).trim()&&d.esuat===2)return 'neclar (eșuat de două ori)';return d.nota+(d.corect==='nu'?' · incorect':'');};
+     qs.forEach(n=>{const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=n;tr.appendChild(a);
+       cs.forEach(c=>{const td=document.createElement('td');const k='întrebarea '+n+' · '+c;td.textContent=o.includes(k)?val(k):'—';tr.appendChild(td);});body.appendChild(tr);});
+     const tot=document.createElement('tr');const l=document.createElement('td');l.innerHTML='<b>Total</b>';tot.appendChild(l);
+     cs.forEach(c=>{const ks=o.filter(k=>parse(k).c===c),nota=k=>(!str(cell(k).raspuns).trim()&&cell(k).esuat===2)?'neclar':cell(k).nota;
+       const td=document.createElement('td');td.textContent='da '+ks.filter(k=>nota(k)==='da').length+' din '+ks.length+' · neclar '+ks.filter(k=>nota(k)==='neclar').length;tot.appendChild(td);});
+     body.appendChild(tot);tb.appendChild(body);
+     const p=document.createElement('p');const e2=o.filter(k=>!str(cell(k).raspuns).trim()&&cell(k).esuat===2).length;p.textContent='Toate celulele sunt închise și toate răspunsurile primite sunt notate.'+(e2?' Celule închise după două eșecuri, fără răspuns: '+e2+'.':'')+' Condițiile apar abia acum. În lecția 2, pagina calculează diferențele, cu intervalele lor.';
+     const h=document.createElement('p');h.className='hint';h.textContent='„da” = forma cerută; „incorect” = răspuns greșit față de text (notat separat, în afara rezultatului principal). După ce ai văzut condițiile, o notă schimbată e o abatere.';
+     host.append(p,tb,h);};
+
+   // copia datelor: până la ultima notă, fără nimic care să lege un răspuns de condiția lui; datele întregi, codificate, pentru restaurare
+   const enc=o=>{try{return btoa(unescape(encodeURIComponent(JSON.stringify(o))));}catch(e){return '';}};
+   const dec=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(t))));}catch(e){return null;}};
+   const state=k=>{const d=cell(k);if(str(d.raspuns).trim())return scored(k)?'notat':'așteaptă notarea';return d.esuat===2?'neclar (eșuat de două ori, fără răspuns)':'nerulată';};
+   const dataText=()=>{const o=order()||[],L=[],fin=!!o.length&&!next()&&allScored();
+     L.push('DATELE STUDIULUI · Laboratorul AI, Modulul 4');L.push('Planul fixat: '+str(obj(S.fixat)?S.fixat.data:''));L.push('');
+     const nr=o.filter(k=>state(k)==='nerulată').length,wait=o.filter(k=>state(k)==='așteaptă notarea').length,e2=o.filter(k=>state(k).startsWith('neclar (eșuat')).length;
+     L.push(fin?'Studiu complet: toate celulele închise, toate răspunsurile primite notate.':'Studiu incomplet. Celule nerulate: '+nr+'. Răspunsuri care așteaptă notarea: '+wait+'.');
+     L.push('Celule închise după două eșecuri, fără răspuns: '+e2+'.');if(obj(S.oprit))L.push('Seria oprită pe '+str(S.oprit.data)+': '+str(S.oprit.motiv)+'.');L.push('');
+     L.push('Jurnalul sesiunilor:');list('jurnal').forEach((j,i)=>L.push('- '+(i+1)+'. '+str(j.data)+' · '+str(j.aplicatia)+' · '+str(j.model)));L.push('');
+     if(fin){L.push('Abaterile:');const ab=list('abateri');if(ab.length)ab.forEach(a=>L.push('- '+str(a.data)+' · '+str(a.text)));else L.push('- niciuna');L.push('');
+       L.push('Celulele, în ordinea din plan:');o.forEach((k,i)=>{const d=cell(k),st=state(k);L.push('');
+         L.push((i+1)+'. '+k+' · '+(st==='notat'?'nota: '+str(d.nota)+' · corect: '+str(d.corect):st)+(d.esuat?' · eșuat: '+d.esuat:'')+(str(d.observatie).trim()?' · observație: '+str(d.observatie).trim():''));L.push('Răspunsul: '+(str(d.raspuns)||'—'));});L.push('');}
+     else{L.push('Răspunsurile, abaterile și celulele nu apar aici în clar până la ultima notă: împreună ar arăta condiția fiecărui răspuns. Sunt toate în codul de mai jos, pentru restaurare.');L.push('');}
+     L.push('COD DE RESTAURARE (nu-l modifica):');L.push(enc({v:1,s:load()}));L.push('');
+     L.push('Copie locală. Datele stau doar în browserul în care le-ai introdus.');return L.join('\n')+'\n';};
+   $('d-copy').onclick=()=>{S=load();copy(dataText(),$('d-msg'),$('d-fallback'));};
+   // restaurarea: doar pentru același plan fixat (sau într-un browser fără plan)
+   $('r-btn').onclick=()=>{const t=$('r-text').value,m=t.match(/COD DE RESTAURARE[^\n]*\n\s*([A-Za-z0-9+/=]+)/);const b=m?dec(m[1]):null;
+     if(!b||b.v!==1||!obj(b.s)||!obj(b.s.fixat)){$('r-msg').textContent='Codul nu poate fi citit. Lipește tot textul copiat cu „Copiază datele”.';return;}
+     const cur=load();if(obj(cur.fixat)&&str(cur.fixat.iso)!==str(b.s.fixat.iso)){$('r-msg').textContent='Copia e pentru alt plan fixat decât cel din acest browser; n-am schimbat nimic.';return;}
+     // o copie mai veche nu înlocuiește date mai avansate (conversații sau note pierdute, notare redeschisă după tabel)
+     const prog=x=>{const d=obj(x.date)?x.date:{};return Object.keys(d).reduce((n,k)=>{const c=obj(d[k])?d[k]:{};return n+((str(c.raspuns).trim()||c.esuat===2)?1:0)+(c.nota?1:0);},0);};
+     if(obj(cur.fixat)&&prog(b.s)<prog(cur)){$('r-msg').textContent='Copia e mai veche decât datele din acest browser (are mai puține conversații sau note); n-am schimbat nimic.';return;}
+     const nw=obj(cur.fixat)?cur:b.s;if(obj(cur.fixat))['jurnal','abateri','date','orb'].forEach(k=>{if(k in b.s)nw[k]=b.s[k];});nw.t=Date.now();
+     $('r-msg').textContent=put(nw)?'Datele au fost restaurate din copie.':'Browserul n-a salvat; n-am schimbat nimic.';$('r-text').value='';render();};
+
+   const render=()=>{S=load();const f=obj(S.fixat),o=order();$('nofix').hidden=f;$('tool').hidden=!f;if(!f)return;
+     if(!o){$('tool-which').textContent=why==='diferit'?'Lista conversațiilor nu corespunde planului fixat. Verifică lista din copia planului înainte să continui; datele rămân păstrate.':'Ordinea conversațiilor lipsește sau e stricată în acest browser. Folosește fișierul cu planul fixat și notează abaterea; datele rămân păstrate.';['c-cell','o-box'].forEach(id=>$(id).hidden=true);$('c-chips').textContent='';$('c-progress').textContent='';$('o-wait').textContent='';$('t-box').textContent='';return;}
+     $('tool-which').textContent=guided()?'Studiul ghidat: pagina îți dă mesajul exact pentru fiecare celulă.':'Studiul tău: mesajul fiecărei celule îl iei din materialele tale (în planul fixat, la „Cazurile și textele”).';
+     const J=list('jurnal');
+     if(J.length&&!$('j-app').value&&!$('j-model').value&&document.activeElement!==$('j-app')&&document.activeElement!==$('j-model')){$('j-app').value=str(J[J.length-1].aplicatia);$('j-model').value=str(J[J.length-1].model);}$('j-list').textContent=J.length?'Sesiuni: '+J.map((j,i)=>(i+1)+'. '+str(j.data)+' · '+str(j.aplicatia)+' · '+str(j.model)).join(' / '):'Nicio sesiune încă.';
+     const A=list('abateri'),scoring=!next()&&!allScored();$('a-list').textContent=!A.length?'Nicio abatere încă.':scoring?'Abateri notate: '+A.length+'. Le vezi din nou după ultima notă, ca să nu arate condițiile.':'Abateri: '+A.map(a=>str(a.data)+' · '+str(a.text)).join(' / ');
+     const done=o.filter(closed).length,k=next();$('c-progress').textContent='Conversații făcute: '+done+' din '+o.length+'.'+(k?'':' Colectarea e gata: fiecare celulă are răspuns sau e închisă ca „neclar” după două eșecuri.');
+     const halt=stopped();if(halt){$('c-progress').textContent+=' Seria s-a oprit pe '+str(S.oprit.data)+': '+str(S.oprit.motiv)+'. Datele de până acum rămân; copiază-le. Răspunsurile celor două modele nu se combină; o serie nouă cere un plan nou.';}
+     $('c-cell').hidden=!k||halt;$('j-add').disabled=halt;
+     if(k){const i=o.indexOf(k),d=cell(k);$('c-title').textContent='Conversația '+(i+1)+' din '+o.length+': '+k;
+       $('c-how').textContent='Verifică modelul afișat înainte de conversație. '+(canMsg(k)?'Conversație nouă; lipește mesajul ca singur mesaj, apoi lipește aici răspunsul întreg.':'Conversație nouă; trimite mesajul acestei celule din materialele tale, apoi lipește aici răspunsul întreg.')+(d.esuat===1?' Aceasta e repetarea, după o conversație eșuată.':'');
+       $('c-copy').hidden=!canMsg(k);}
+     const ch=$('c-chips');ch.textContent='';if(!k)ch.hidden=true;else ch.hidden=false;if(k)o.forEach(x=>{const s=document.createElement('span');const d=cell(x);s.textContent=x.replace('întrebarea ','');
+       s.className=x===k?'next':(str(d.raspuns).trim()?'done':(d.esuat===2?'fail':''));s.title=x+(x===k?' · următoarea':str(d.raspuns).trim()?' · făcut':d.esuat===2?' · eșuat':'');ch.appendChild(s);});
+     // orb
+     const collected=!k;
+     if(collected&&!blind()){const want=o.filter(x=>str(cell(x).raspuns).trim());write(s=>{s.orb=shuffle(want.slice());});}
+     const fin=collected&&allScored();
+     $('o-wait').textContent=!collected?'Notarea începe după ce toate celulele au răspuns.':fin?'Notarea e gata.':'';
+     $('o-box').hidden=!collected||fin;
+     if(collected&&!fin){const b=blind();if(b){if(!b[pos]||(scored(b[pos])&&b.some(x=>!scored(x))))pos=Math.max(0,b.findIndex(x=>!scored(x)));
+       $('o-grila').textContent=str(obj(S.fixat.plan)&&obj(S.fixat.plan.reguli)?S.fixat.plan.reguli.grila:'')||'Grila planului fixat nu e păstrată în acest browser; folosește fișierul cu planul fixat.';showBlind();}}
+     if(fin)table();else{$('t-box').textContent='Tabelul apare după notare.';}
+     $('end-state').textContent=fin?'Ai tabelul studiului tău, complet: '+o.length+' de celule, cu jurnalul și abaterile. Lecția parcursă și studiul terminat sunt lucruri separate; acum le ai pe amândouă.':'Lecția parcursă și studiul terminat sunt lucruri separate. Studiul tău: '+done+' din '+((x)=>x+(x%100>=20||x>0&&x%100===0?' de':''))(o.length)+' conversații făcute'+(collected?', notarea în curs':'')+'. Datele rămân în acest browser; poți continua oricând studiul.';
+   };
+   window.addEventListener('storage',e=>{if(e.key===SK)render();});
+   render();
+  }
+
+  // la reluare, pașii cu exerciții se refac de la capăt
+  if(steps[i].dataset.gate||i===steps.length-1)i=0;
+  {const ci=steps.findIndex(s=>s.dataset.gate==='cases');if(ci>=0&&i>ci)i=ci;}  // scorul exercițiului se numără doar dacă e făcut în această sesiune
+  render();
+})();
+</script>
+<script>(function(){
+  var btn=document.getElementById('afBtn'),menu=document.getElementById('afMenu');if(!btn||!menu)return;
+  var d=document.documentElement,items=[].slice.call(menu.querySelectorAll('[data-af]'));
+  function get(k,def){try{return localStorage.getItem(k)||def;}catch(e){return def;}}
+  function set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  var cur={text:get('afisare-text','normal'),tema:get('afisare-tema',get('lexicon-theme','auto'))};
+  if(['auto','light','dark'].indexOf(cur.tema)<0)cur.tema='auto';if(['normal','mare','foarte-mare'].indexOf(cur.text)<0)cur.text='normal';
+  function apply(){
+    if(cur.tema==='light'||cur.tema==='dark')d.dataset.theme=cur.tema;else delete d.dataset.theme;
+    if(cur.text==='mare'||cur.text==='foarte-mare')d.dataset.text=cur.text;else delete d.dataset.text;
+    items.forEach(function(it){it.setAttribute('aria-checked',String(cur[it.dataset.af]===it.dataset.v));});
+    var t=menu.querySelector('[data-af="tema"][data-v="'+cur.tema+'"]')||menu.querySelector('[data-af="tema"]');
+    btn.querySelector('.af-ico').innerHTML=t.querySelector('.af-i').innerHTML;
+    var TX={normal:'normal',mare:'mare','foarte-mare':'foarte mare'},TM={auto:'automată',light:'luminoasă',dark:'întunecată'};
+    var lbl='Afișare: tema '+(TM[cur.tema]||'automată')+', text '+(TX[cur.text]||'normal');
+    btn.setAttribute('aria-label',lbl+'. Deschide meniul.');btn.title=lbl;
+  }
+  function open(){menu.hidden=false;btn.setAttribute('aria-expanded','true');
+    var on=menu.querySelector('[aria-checked="true"]')||items[0];on.focus();}
+  function close(back){menu.hidden=true;btn.setAttribute('aria-expanded','false');if(back)btn.focus();}
+  btn.addEventListener('click',function(){menu.hidden?open():close(false);});
+  items.forEach(function(it){it.addEventListener('click',function(){
+    cur[it.dataset.af]=it.dataset.v;
+    if(it.dataset.af==='tema'){set('afisare-tema',cur.tema);set('lexicon-theme',cur.tema);}else set('afisare-text',cur.text);
+    apply();it.focus();});});
+  menu.addEventListener('keydown',function(e){
+    var i=items.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault();close(true);}
+    else if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus();}
+    else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus();}
+    else if(e.key==='Home'){e.preventDefault();items[0].focus();}
+    else if(e.key==='End'){e.preventDefault();items[items.length-1].focus();}
+    else if(e.key==='Tab'){close(false);}
+  });
+  document.addEventListener('click',function(e){if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))close(false);});
+  apply();
+})();</script>
+<script>(function(){var f=document.getElementById('ssForm');if(!f)return;
+var b=document.getElementById('ssBtn'),st=document.querySelector('.ss-stare'),tr=f.querySelector('[type=submit]');
+function deschide(da,fo){f.hidden=!da;b.setAttribute('aria-expanded',da?'true':'false');b.textContent=da?'Închide':'Scrie-mi';if(da&&fo)f.mesaj.focus();}
+b.hidden=false;b.addEventListener('click',function(){st.textContent='';deschide(f.hidden,true);});
+var LINK=/\b[a-z][a-z0-9+.-]*:\/\/|\bwww\.|(^|[^\w@.\/-])([a-z0-9-]+\.)+([a-z]{2,}\/|(com|ro|net|org|info|biz|eu|ru|cn|xyz|top|shop|site|online|link|click|app)(?![\w-]))/i;
+function spune(t){st.textContent=t;st.focus({preventScroll:true});st.scrollIntoView({block:'nearest'});}
+f.addEventListener('submit',function(e){e.preventDefault();st.textContent='';
+  if(!f.mesaj.value.trim()){f.mesaj.value='';f.reportValidity();return;}
+  if(LINK.test(f.mesaj.value)||LINK.test(f.nume.value)){spune('Mesajul nu a plecat, pentru că pare să conțină un link. Din motive de siguranță, linkurile nu sunt primite: scrie, te rog, titlul paginii sau al articolului.');return;}
+  // Adresa paginii pleacă doar de pe site; din fișierele descărcate (file:, cadrele lecțiilor) pleacă doar titlul.
+  var t=document.title,web=/^https?:$/.test(location.protocol);f.pagina.value=web?t+' ('+location.href.split(/[?#]/)[0]+')':t+' (fișier descărcat)';f._subject.value='Lexicon, curs, Laborator: '+t;
+  var date=new FormData(f),er=(date.get('email')||'').trim(),cimp=f.querySelectorAll('textarea,input:not([type=hidden])');
+  cimp.forEach(function(x){x.readOnly=true;});tr.disabled=true;tr.textContent='Se trimite…';
+  var c=new AbortController(),tm=setTimeout(function(){c.abort();},20000);
+  fetch(f.action,{method:'POST',body:date,headers:{Accept:'application/json'},signal:c.signal}).then(function(r){
+    if(r.ok){f.reset();deschide(false);spune(er?'Mulțumesc, mesajul a ajuns. Primești răspuns pe e-mail.':'Mulțumesc, mesajul a ajuns.');}
+    else if(r.status===422)spune('Mesajul nu a plecat. Verifică adresa de e-mail și încearcă din nou.');
+    else spune('Mesajul nu a plecat. Textul tău a rămas aici; încearcă din nou puțin mai târziu.');
+  }).catch(function(x){spune(x&&x.name==='AbortError'?'Serviciul de mesaje nu răspunde. Textul tău a rămas aici; încearcă din nou puțin mai târziu.':'Mesajul nu a plecat. Verifică legătura la internet și încearcă din nou. Textul tău a rămas aici.');
+  }).then(function(){clearTimeout(tm);cimp.forEach(function(x){x.readOnly=false;});tr.disabled=false;tr.textContent='Trimite mesajul';});
+});})();</script>
+</body>
+</html>
+

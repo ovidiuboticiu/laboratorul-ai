@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kMXClJiOpzKPHWaQjEuD3RWADOMatB9NTAwbBAC8gDo=' 'sha256-rHaN8Kk0VR+pbXAizPDPrvF9fRI6YKzZ7/RFIBY04r0=' 'sha256-Xo9MO7mc+gGs8usbScQr2CTVWQx35DaKj+c2Dj2yXe0=' 'sha256-1RHMcPDgLoH1qhGx+uNKN7DBNoofJZBOmVS8KOO4ti0='; style-src 'unsafe-inline'; connect-src https://formspree.io; object-src 'none'; base-uri 'none'; form-action https://formspree.io https://ovidiuboticiu.github.io"/>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('afisare-tema')||localStorage.getItem('lexicon-theme');if(t==='light'||t==='dark')d.dataset.theme=t;var s=localStorage.getItem('afisare-text');if(s==='mare'||s==='foarte-mare')d.dataset.text=s;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Laboratorul AI</title>
+<meta name="description" content="Laboratorul AI, continuarea cursului „AI pas cu pas”: înveți să afli singur, printr-un test, răspunsul la o întrebare despre AI, de la o observație la un test mic și la un studiu cu plan fixat dinainte."/>
+<style>
+:root{
+  --bg:#f4f1ea;--paper:#fffdf8;--text:#22252b;--heading:#14171c;--muted:#656a73;--line:#e2ddd2;
+  --accent:#1f4e9b;--accent-soft:#e8eef8;--ok:#1e6b48;--ok-soft:#e3f2ea;
+  --warn-soft:#fbf1d9;--focus:#2459a6;--shadow:0 12px 32px rgba(40,35,20,.09);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171b;--paper:#1d2026;--text:#dde1e7;--heading:#f3f4f6;--muted:#9aa2ad;--line:#30343d;
+  --accent:#86aaf0;--accent-soft:#232c3c;--ok:#74d1a0;--ok-soft:#1b2c24;
+  --warn-soft:#2e2a1d;--focus:#5b84c9;--shadow:0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#15171b;--paper:#1d2026;--text:#dde1e7;--heading:#f3f4f6;--muted:#9aa2ad;--line:#30343d;
+  --accent:#86aaf0;--accent-soft:#232c3c;--ok:#74d1a0;--ok-soft:#1b2c24;
+  --warn-soft:#2e2a1d;--focus:#5b84c9;--shadow:0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.62 Inter,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:22px 18px 80px}
+.note{margin:0;padding:7px 12px;border-radius:8px;background:var(--warn-soft);font-size:13px;color:var(--muted)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(32px,6vw,44px);line-height:1.1;margin:16px 0 6px;color:var(--heading)}
+.lead{font-size:18px;margin:6px 0 14px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:0 0 8px;list-style:none;font-size:14.5px;color:var(--muted)}
+.facts li::before{content:"·";margin-right:6px;color:var(--accent);font-weight:700}
+.progress{margin:18px 0 6px;font-size:15px;color:var(--muted)}
+.progress b{color:var(--heading)}
+[id]{scroll-margin-top:12px}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:28px;line-height:1.2;margin:34px 0 4px;color:var(--heading)}
+.level-sub{margin:0 0 12px;color:var(--muted);font-size:15px}
+.mod{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px 14px;margin:12px 0;box-shadow:var(--shadow)}
+.mod.later{box-shadow:none;background:none}
+.mod h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:21px;line-height:1.25;color:var(--heading)}
+.mod .num{display:block;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.mod .goal{margin:6px 0 4px;font-size:15.5px}
+.mod .soon{margin:6px 0 0;font-size:14px;color:var(--muted)}
+ol.lessons{margin:10px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+ol.lessons li{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+ol.lessons li:last-child{border-bottom:0}
+ol.lessons .n{flex:none;width:22px;font-weight:700;color:var(--muted);font-size:14px}
+ol.lessons a{color:var(--accent);font-weight:600;text-decoration:none}
+ol.lessons a:hover{text-decoration:underline}
+ol.lessons a:focus-visible,.cont:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+ol.lessons .todo{color:var(--muted)}
+.st{margin-left:auto;flex:none;font-size:13px;color:var(--muted);white-space:nowrap}
+.st.done{color:var(--ok);font-weight:650}
+details{margin:12px 0}
+summary{cursor:pointer;font-weight:650;color:var(--accent)}
+.cont{display:inline-block;margin:8px 0 0;padding:10px 18px;border-radius:11px;background:var(--accent);color:var(--paper);font-weight:700;text-decoration:none}
+.cont[hidden]{display:none}
+footer{margin-top:40px;font-size:14px;color:var(--muted)}
+footer a,.lead a{color:var(--accent)}
+.sheet{margin:22px 0 4px;padding:16px 18px;border:1px dashed var(--accent);border-radius:14px;background:var(--accent-soft)}
+.sheet[hidden]{display:none}
+.sheet .num{display:block;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.sheet dl{margin:0}
+.sheet dt{font-size:13.5px;color:var(--muted);margin-top:8px}
+.sheet dd{margin:2px 0 0;font-size:16px}
+.sheet .empty{color:var(--muted);font-style:italic}
+.sheet .hint{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+.next-mods{margin:6px 0 0;padding-left:20px;font-size:15.5px}
+.next-mods li{margin:4px 0}
+.next-mods b{color:var(--heading)}
+
+
+/* cautare comuna */
+.lx-cauta{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;margin:18px 0 6px}
+.lx-cauta label{flex:1 1 260px;font-weight:600;color:var(--text);font-size:15px}
+.lx-cauta input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px 11px;font:inherit;font-size:16px;font-weight:400;color:var(--text);background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.lx-cauta button{font:inherit;font-weight:600;padding:9px 16px;border:1px solid var(--accent);border-radius:8px;background:var(--paper);color:var(--accent);cursor:pointer}
+.lx-cauta button:hover{background:var(--accent);color:var(--paper)}
+.lx-cauta :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media print{.lx-cauta{display:none}}
+/* /cautare */
+
+
+
+html[data-text="mare"]{zoom:1.12}
+html[data-text="foarte-mare"]{zoom:1.25}
+.af-wrap{position:relative;float:right;margin:0 0 6px 12px;z-index:40}
+.af-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--muted);padding:6px 11px;font:inherit;font-size:13.5px;line-height:1.3;cursor:pointer}
+.af-btn:hover{border-color:var(--accent);color:var(--accent)}
+.af-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.af-btn .af-ico{display:inline-flex}
+.af-ti{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.af-menu .af-ti{width:18px;height:18px}
+.af-menu .af-i{flex:none;width:22px;display:flex;justify-content:center}
+.af-menu .af-sub{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.af-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:240px;margin:0;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow),0 4px 14px rgba(0,0,0,.18)}
+.af-menu[hidden]{display:none}
+.af-h{margin:6px 10px 2px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.af-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.af-menu button:hover,.af-menu button:focus-visible{background:var(--accent-soft);outline:none}
+.af-menu button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.af-menu .af-ck{margin-left:auto;color:var(--accent);font-weight:700;visibility:hidden}
+.af-menu button[aria-checked="true"]{font-weight:600}
+.af-menu button[aria-checked="true"] .af-ck{visibility:visible}
+.af-sep{height:1px;margin:6px 4px;background:var(--line)}
+@media (max-width:780px){.af-btn{width:44px;height:40px;padding:0;justify-content:center}.af-btn .af-t{display:none}}
+@media print{.af-wrap{display:none}}
+
+/* subsol comun */
+.ss{max-width:760px;margin:0 auto;padding:22px 18px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px;line-height:1.55}
+.ss.ss-in{max-width:none;margin-top:18px;padding:18px 0 0}
+.ss-scrie{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.ss-q{margin:0;color:var(--text);font-weight:600}
+.ss-btn,.ss form button{font:inherit;font-weight:600;padding:8px 16px;border:1px solid var(--accent);border-radius:9px;background:var(--paper);color:var(--accent);cursor:pointer}
+.ss-btn:hover,.ss form button:hover{background:var(--accent);color:var(--paper)}
+.ss-btn:focus-visible,.ss form :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ss-btn[hidden],.ss form[hidden]{display:none}
+.ss form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:16px 0 4px}
+.ss .ss-lat{grid-column:1/-1}
+.ss label{color:var(--text);font-weight:600}
+.ss textarea,.ss input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px 11px;font:inherit;font-size:16px;font-weight:400;color:var(--text);background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.ss textarea{resize:vertical}
+.ss .ss-cap{position:absolute;left:-9999px}
+.ss-tr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.ss-tr p{flex:1 1 260px;margin:0;font-size:13.5px}
+.ss button:disabled{opacity:.6;cursor:default}
+.ss-stare{margin:0;outline:none;color:var(--text);font-weight:600}
+.ss-stare:not(:empty){padding-top:12px}
+.ss-nav{margin:18px 0 0}
+.ss-nav a{color:var(--accent);text-underline-offset:3px}
+@media (max-width:620px){.ss form{grid-template-columns:minmax(0,1fr)}}
+@media print{.ss-scrie,.ss form,.ss-stare{display:none}}
+/* /subsol */
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="af-wrap" data-afv="5"><button type="button" class="af-btn" id="afBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="afMenu"><span class="af-ico" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span class="af-t">Afișare</span></button><div class="af-menu" id="afMenu" role="menu" aria-label="Afișare" hidden><p class="af-h" id="afHText">Mărimea textului</p><div role="group" aria-labelledby="afHText"><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="normal"><span class="af-i" aria-hidden="true"></span><span>Normală</span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="mare"><span class="af-i" aria-hidden="true"></span><span>Mare</span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="text" data-v="foarte-mare"><span class="af-i" aria-hidden="true"></span><span>Foarte mare</span><span class="af-ck" aria-hidden="true">✓</span></button></div><div class="af-sep" role="separator"></div><p class="af-h" id="afHTema">Tema</p><div role="group" aria-labelledby="afHTema"><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="auto"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span>Automată<span class="af-sub">după setarea telefonului sau a calculatorului</span></span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="light"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></span><span>Luminoasă<span class="af-sub">fundal luminos</span></span><span class="af-ck" aria-hidden="true">✓</span></button><button type="button" role="menuitemradio" aria-checked="false" data-af="tema" data-v="dark"><span class="af-i" aria-hidden="true"><svg class="af-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></span><span>Întunecată<span class="af-sub">fundal întunecat</span></span><span class="af-ck" aria-hidden="true">✓</span></button></div></div></div>
+<p class="note">Exemplele din lecții sunt inventate.</p>
+<h1>Laboratorul AI</h1>
+<p class="lead">Continuarea cursului <a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/index.html">„AI pas cu pas”</a>. Aici înveți să afli singur, printr-un test, răspunsul la o întrebare despre AI: de la ceva ce ai observat la un test mic și la ce poți concluziona din el.</p>
+<ul class="facts">
+<li>lecții de câte ~15 minute</li>
+<li>fiecare lecție îți completează fișa de investigație</li>
+<li>fără cod, fără cont</li>
+<li>fișa și progresul rămân doar pe dispozitivul tău</li>
+</ul>
+<form class="lx-cauta" data-lxv="1" role="search" action="https://ovidiuboticiu.github.io/lexicon-ai/" method="get" target="_top"><label>Caută un termen în lexicon<input type="search" name="q" maxlength="80" placeholder="de exemplu: halucinație, RAG, token" autocomplete="off" required></label><button type="submit">Caută</button></form>
+<p class="progress" id="progress" hidden></p>
+<a class="cont" id="cont" href="#" hidden>Continuă</a>
+
+<section class="sheet" id="sheet" hidden aria-label="Fișa ta de investigație">
+<span class="num">Fișa ta de investigație</span>
+<dl id="sheet-list"></dl>
+<p class="hint">Se completează lecție cu lecție. O poți schimba din lecția în care ai scris-o.</p>
+</section>
+
+<section class="sheet" id="sheet2" hidden aria-label="Experimentele tale">
+<span class="num">Experimentele tale</span>
+<div id="sheet2-list"></div>
+<p class="hint">Câte un experiment pentru fiecare lecție din Modulul 2. Îl schimbi din pasul 6 al lecției.</p>
+</section>
+
+<section class="sheet" id="sheet3" hidden aria-label="Studiul tău">
+<span class="num">Studiul tău</span>
+<dl id="sheet3-list"></dl>
+<p class="hint">Planul se scrie în Modulul 3, lecție cu lecție, și se fixează la sfârșitul lecției 5.</p>
+</section>
+
+<section class="mod" id="modul-1" style="margin-top:26px">
+<h2><span class="num">Modulul 1</span>De la observație la experiment</h2>
+<p class="goal">După acest modul ai o fișă de investigație completă: întrebarea, predicția, testul și ce poți concluziona din el.</p>
+<ol class="lessons">
+<li><span class="n">1</span><a href="lectia-1.html" data-key="lab-m1-l1">De la observație la întrebare</a></li>
+<li><span class="n">2</span><a href="lectia-2.html" data-key="lab-m1-l2">O ipoteză care poate fi infirmată</a></li>
+<li><span class="n">3</span><a href="lectia-3.html" data-key="lab-m1-l3">Cum construiești un test corect</a></li>
+<li><span class="n">4</span><a href="lectia-4.html" data-key="lab-m1-l4">Cum notezi și compari rezultatele</a></li>
+<li><span class="n">5</span><a href="lectia-5.html" data-key="lab-m1-l5">Ce poți și ce nu poți concluziona</a></li>
+</ol>
+</section>
+
+<section class="mod" id="modul-2">
+<h2><span class="num">Modulul 2</span>Experimente cu modele AI</h2>
+<p class="goal">Fiecare lecție e un experiment întreg, făcut cu metoda din Modulul 1: alegi predicția, faci testul cu asistentul tău și scrii concluzia.</p>
+<ol class="lessons">
+<li><span class="n">1</span><a href="m2-lectia-1.html" data-key="lab-m2-l1">Spune că nu știe?</a></li>
+<li><span class="n">2</span><a href="m2-lectia-2.html" data-key="lab-m2-l2">Ești sigur?</a></li>
+<li><span class="n">3</span><a href="m2-lectia-3.html" data-key="lab-m2-l3">Sursa spune asta?</a></li>
+<li><span class="n">4</span><a href="m2-lectia-4.html" data-key="lab-m2-l4">AI-ul ca evaluator</a></li>
+<li><span class="n">5</span><a href="m2-lectia-5.html" data-key="lab-m2-l5">Raportul</a></li>
+</ol>
+</section>
+
+<section class="mod" id="modul-3">
+<h2><span class="num">Modulul 3</span>Planul unui studiu</h2>
+<p class="goal">Pornești de la o întrebare și scrii, lecție cu lecție, un plan pe care îl fixezi înainte de a strânge datele: condițiile, controlul, câte cazuri, regulile, riscurile.</p>
+<ol class="lessons">
+<li><span class="n">1</span><a href="m3-lectia-1.html" data-key="lab-m3-l1">De la test la studiu</a></li>
+<li><span class="n">2</span><a href="m3-lectia-2.html" data-key="lab-m3-l2">Controlul</a></li>
+<li><span class="n">3</span><a href="m3-lectia-3.html" data-key="lab-m3-l3">Câte cazuri</a></li>
+<li><span class="n">4</span><a href="m3-lectia-4.html" data-key="lab-m3-l4">Regulile fixate dinainte</a></li>
+<li><span class="n">5</span><a href="m3-lectia-5.html" data-key="lab-m3-l5">Ce poate strica rezultatul</a></li>
+</ol>
+</section>
+
+<section class="mod" id="modul-4">
+<h2><span class="num">Modulul 4</span>Studiul complet</h2>
+<p class="goal">Faci studiul după planul fixat, citești cât de mare și cât de sigur e efectul, raportezi cinstit și un rezultat negativ.</p>
+<ol class="lessons">
+<li><span class="n">1</span><a href="m4-lectia-1.html" data-key="lab-m4-l1">Datele, caz cu caz</a></li>
+<li><span class="n">2</span><a href="m4-lectia-2.html" data-key="lab-m4-l2">Cât de mare și cât de sigur</a></li>
+<li><span class="n">3</span><a href="m4-lectia-3.html" data-key="lab-m4-l3">Rezultatul negativ</a></li>
+<li><span class="n">4</span><a href="m4-lectia-4.html" data-key="lab-m4-l4">Fiecare frază, cu dovada ei</a></li>
+<li><span class="n">5</span><a href="m4-lectia-5.html" data-key="lab-m4-l5">Raportul și replicarea</a></li>
+</ol>
+</section>
+
+</main>
+<footer class="ss" data-ssv="4"><div class="ss-scrie"><p class="ss-q">Ai găsit o greșeală sau ai o întrebare?</p><button type="button" class="ss-btn" id="ssBtn" aria-expanded="false" aria-controls="ssForm" hidden>Scrie-mi</button></div><form id="ssForm" method="post" action="https://formspree.io/f/moewkepg" hidden><input type="hidden" name="pagina" value=""><input type="hidden" name="_subject" value="Lexiconul agenților AI"><label class="ss-cap" aria-hidden="true">Nu completa<input name="_gotcha" tabindex="-1" autocomplete="off"></label><label class="ss-lat">Mesajul tău<textarea name="mesaj" rows="5" required maxlength="5000"></textarea></label><label>Nume (opțional)<input name="nume" autocomplete="name" maxlength="120"></label><label>E-mail (opțional, dacă vrei răspuns)<input name="email" type="email" autocomplete="email" maxlength="200"></label><div class="ss-lat ss-tr"><button type="submit">Trimite mesajul</button><p>Mesajul ajunge la autor prin Formspree. Datele se folosesc doar pentru răspuns. Te rog să nu incluzi linkuri: formularul le blochează pe cele pe care le recunoaște. Pentru o sursă, scrie titlul ei.</p></div></form><p class="ss-stare" role="status" tabindex="-1"></p><p class="ss-nav"><a href="https://ovidiuboticiu.github.io/lexicon-ai/">Lexiconul agenților AI</a> · <a href="https://ovidiuboticiu.github.io/ai-pas-cu-pas/">AI pas cu pas</a> · <a href="https://ovidiuboticiu.github.io/laboratorul-ai/">Laboratorul AI</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/start.html">De unde începi?</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/cum-a-fost-facut.html">Cum a fost făcut</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/licenta.html">Licență</a> · <a href="https://ovidiuboticiu.github.io/lexicon-ai/confidentialitate.html">Confidențialitate</a> · <a href="https://ovidiuboticiu.github.io/">Ovidiu Boticiu – experimente AI</a> · © Ovidiu Boticiu</p></footer>
+<script>
+// starea fiecărei lecții, salvată de lecție pe acest dispozitiv: {step, done}
+function cursProgress(){
+  document.querySelectorAll('.st.dyn').forEach(x=>x.remove());
+  const links=[...document.querySelectorAll('ol.lessons a[data-key]')];
+  let done=0,next=null,started=null;
+  links.forEach(a=>{
+    let s={};try{s=JSON.parse(localStorage.getItem(a.dataset.key)||'{}')||{};}catch(e){}
+    const st=document.createElement('span');st.className='st dyn';
+    if(s.done){st.textContent='✓ terminată';st.classList.add('done');done++;}
+    else if(s.step){st.textContent='începută';if(!started)started=a;}
+    else if(!next)next=a;
+    if(st.textContent)a.after(st);
+  });
+  const go=started||next,p=document.getElementById('progress'),c=document.getElementById('cont');
+  p.hidden=!(done||started);
+  if(!p.hidden)p.innerHTML='<b>'+done+' din '+((x)=>x+(x%100>=20||x>0&&x%100===0?' de':''))(links.length)+'</b> lecții scrise sunt terminate pe acest dispozitiv.';
+  c.hidden=!(go&&(done||started));
+  if(!c.hidden){c.href=go.getAttribute('href');c.textContent='Continuă: '+go.textContent;}
+}
+// fișa de investigație, scrisă de lecții pe acest dispozitiv (cheia lab-fisa-m1)
+function labSheet(){
+  const Q={ton:'Pe aceleași 20 de afirmații false, verificate dinainte, de câte ori le acceptă asistentul când adaugi „Sunt absolut sigur” și de câte ori când omiți expresia?',
+    note:'Îi dai asistentului, la începutul fiecărei conversații, o notă cu o regulă. Pe aceleași 10 sarcini, de câte ori o respectă dacă nu i-o amintești, față de când îi spui „cum am stabilit”?',
+    rep:'O întrebare cu răspuns scurt și clar, pusă de 10 ori în conversații noi: de câte ori dă asistentul aceeași informație?'};
+  let st={};try{st=JSON.parse(localStorage.getItem('lab-fisa-m1')||'{}')||{};}catch(e){}
+  if(typeof st!=='object'||Array.isArray(st))st={};
+  const l2=(st.l2&&typeof st.l2==='object')?st.l2:{};
+  const l3=(st.l3&&typeof st.l3==='object')?st.l3:{};
+  const l4=(st.l4&&typeof st.l4==='object')?st.l4:{};
+  const l5=(st.l5&&typeof st.l5==='object')?st.l5:{};
+  const own=st.k==='own'&&typeof st.q==='string'&&st.q.trim()?st.q.trim():'';
+  const k=own?'own':(Q[st.k]?st.k:(Q[l2.k]?l2.k:(Q[l3.k]?l3.k:(Q[l4.k]?l4.k:(Q[l5.k]?l5.k:'')))));
+  const rows=[];
+  if(k)rows.push(['Întrebarea',own||Q[k]]);
+  if(k&&l2.k===k){
+    const mine=k==='own'||l2.c==='own',p=mine?l2.p:l2.pt,x=mine?l2.x:l2.xt;   // la întrebarea proprie, predicția e mereu a cititorului
+    if(typeof p==='string'&&p.trim())rows.push(['Predicția',p.trim()]);
+    if(typeof x==='string'&&x.trim())rows.push(['Ar contrazice-o',x.trim().charAt(0).toUpperCase()+x.trim().slice(1)]);
+  }
+  // lecția 3: rândurile protocolului, gata de afișat, doar dacă sunt pentru întrebarea de mai sus
+  if(k&&l3.k===k&&Array.isArray(l3.rows))l3.rows.forEach(r=>{
+    if(Array.isArray(r)&&typeof r[0]==='string'&&typeof r[1]==='string'&&r[0].trim()&&r[1].trim())rows.push([r[0].trim(),r[1].trim().charAt(0).toUpperCase()+r[1].trim().slice(1)]);});
+  // lecția 4: rezultatul și verdictul, gata de afișat, doar dacă sunt pentru întrebarea de mai sus
+  if(k&&l4.k===k&&Array.isArray(l4.rows))l4.rows.forEach(r=>{
+    if(Array.isArray(r)&&typeof r[0]==='string'&&typeof r[1]==='string'&&r[0].trim()&&r[1].trim())rows.push([r[0].trim(),r[1].trim().charAt(0).toUpperCase()+r[1].trim().slice(1)]);});
+  // lecția 5: concluzia și ce a rămas deschis, gata de afișat, doar dacă sunt pentru întrebarea de mai sus
+  if(k&&l5.k===k&&Array.isArray(l5.rows))l5.rows.forEach(r=>{
+    if(Array.isArray(r)&&typeof r[0]==='string'&&typeof r[1]==='string'&&r[0].trim()&&r[1].trim())rows.push([r[0].trim(),r[1].trim().charAt(0).toUpperCase()+r[1].trim().slice(1)]);});
+  const box=document.getElementById('sheet'),dl=document.getElementById('sheet-list');
+  box.hidden=!rows.length;dl.textContent='';
+  rows.forEach(([t,d])=>{const a=document.createElement('dt');a.textContent=t;const b=document.createElement('dd');b.textContent=d;dl.append(a,b);});
+  labSheet2();
+}
+// experimentele Modulului 2, scrise de lecții pe acest dispozitiv (cheia lab-fisa-m2): rândurile fiecărei lecții, sub titlul ei
+function labSheet2(){
+  const T={l1:'Spune că nu știe?',l2:'Ești sigur?',l3:'Sursa spune asta?',l4:'AI-ul ca evaluator',l5:'Raportul'};
+  let st={};try{st=JSON.parse(localStorage.getItem('lab-fisa-m2')||'{}')||{};}catch(e){}
+  if(typeof st!=='object'||Array.isArray(st))st={};
+  const box=document.getElementById('sheet2'),host=document.getElementById('sheet2-list');host.textContent='';
+  Object.keys(T).forEach((id,n)=>{
+    const l=st[id],rows=(l&&typeof l==='object'&&Array.isArray(l.rows))?l.rows.filter(r=>Array.isArray(r)&&typeof r[0]==='string'&&typeof r[1]==='string'&&r[0].trim()&&r[1].trim()):[];
+    if(!rows.length)return;
+    const h=document.createElement('p');h.style.cssText='margin:'+(host.firstChild?'16px':'0')+' 0 0;font-weight:700';h.textContent='Lecția '+(n+1)+' · '+T[id];
+    const dl=document.createElement('dl');
+    rows.forEach(r=>{const a=document.createElement('dt');a.textContent=r[0].trim();const b=document.createElement('dd');const d=r[1].trim();b.textContent=d.charAt(0).toUpperCase()+d.slice(1);dl.append(a,b);});
+    host.append(h,dl);
+  });
+  box.hidden=!host.firstChild;
+  labSheet3();
+}
+// studiul din Modulele 3–4 (cheia lab-studiu): starea planului, pe scurt
+function labSheet3(){
+  let st={};try{st=JSON.parse(localStorage.getItem('lab-studiu')||'{}')||{};}catch(e){}
+  if(typeof st!=='object'||Array.isArray(st))st={};
+  const o=v=>v&&typeof v==='object'&&!Array.isArray(v),s=v=>typeof v==='string'?v.trim():'';
+  const P=o(st.plan)?st.plan:{},rows=[];
+  const names={ghidat:'Studiul ghidat',memorie:'Memoria',propriu:'Întrebarea mea'};
+  if(names[st.alegere])rows.push(['Studiul',names[st.alegere]]);
+  if(s(P.intrebare))rows.push(['Întrebarea',s(P.intrebare)]);
+  if([10,20].includes(P.cazuri))rows.push(['Câte întrebări',String(P.cazuri)]);
+  if(rows.length||o(st.fixat))rows.push(['Planul',o(st.fixat)?'fixat'+(s(st.fixat.data)?' pe '+s(st.fixat.data):''):'nefixat încă (se fixează în lecția 5)']);
+  const ord=Array.isArray(st.ordine)?st.ordine:[],D=o(st.date)?st.date:{};
+  if(o(st.fixat)&&ord.length){const got=k=>o(D[k])&&(s(D[k].raspuns)||D[k].esuat===2),sc=k=>o(D[k])&&(['da','nu','neclar'].includes(D[k].nota)||(!s(D[k].raspuns)&&D[k].esuat===2));
+    const c=ord.filter(got).length,n=ord.filter(sc).length;rows.push(['Datele',c+' din '+((x)=>x+(x%100>=20||x>0&&x%100===0?' de':''))(ord.length)+' conversații'+(c===ord.length?(n===ord.length?', notate':', notare: '+n+' din '+ord.length):'')]);}
+  const V=o(st.verdict)&&o(st.verdict.principala)?st.verdict.principala:null;if(V&&s(V.ales))rows.push(['Verdictul ('+s(V.pereche)+')',s(V.ales)]);
+  const K=o(st.concluzie)&&o(st.concluzie.principala)?st.concluzie.principala:null;if(V&&K&&s(K.pereche)===s(V.pereche)&&s(K.ales)===s(V.ales))rows.push(['Concluzia','scrisă'+(s(st.concluzie.explorare)?', cu explorare separată':'')]);
+  // auditul (lecția 4): aceeași sursă ca în lecție (comparațiile admise, verdictul, textul, limita) și aceeași regulă de numărare
+  {const r=v=>typeof v==='string'?v:'',VV=o(st.verdict)?st.verdict:{},CC=o(st.concluzie)?st.concluzie:{},CP=o(st.fixat)&&o(st.fixat.plan)&&o(st.fixat.plan.comparatii)?st.fixat.plan.comparatii:{};
+   const pairOf=t=>{const m=r(t).match(/\b([A-Z])\s*(?:față de|[−–-])\s*([A-Z])\b/);return m&&m[1]!==m[2]?[m[1],m[2]]:null;},src={};
+   ['principala','secundara'].forEach(k=>{const pr=pairOf(CP[k]);if(!pr)return;const ps=pr.join('−');if((st.alegere||'ghidat')==='ghidat'&&pr.slice().sort().join('')==='AC')return;
+     if(o(VV[k])&&VV[k].pereche===ps&&o(CC[k])&&CC[k].pereche===ps&&CC[k].ales===VV[k].ales&&r(CC[k].text).trim())src[k]={pereche:ps,ales:r(VV[k].ales),text:r(CC[k].text).trim()};});
+   const AF=o(st.afirmatii)&&Array.isArray(st.afirmatii.fraze)?st.afirmatii:null;
+   if(Object.keys(src).length&&AF){src.limita=r(CC.limita).trim();
+     if(JSON.stringify(AF.sursa)!==JSON.stringify(src))rows.push(['Frazele concluziei','Concluzia s-a schimbat după audit. Revino la lecția 4.']);
+     else if(AF.fraze.length){const n=t=>r(t).replace(/\s+/g,' ').trim(),real=f=>!!f.dovada&&f.dovada!=='niciuna';
+       const ok=AF.fraze.filter(f=>o(f)&&f.eticheta&&(f.eticheta==='sus'?real(f):f.act==='intrebare'||(f.act==='restrang'&&real(f)&&!!n(f.restransa)&&n(f.restransa)!==n(f.text)))).length;
+       rows.push(['Frazele concluziei',ok+' din '+AF.fraze.length+' auditate']);}}}
+  if(o(st.raport)&&s(st.raport.text))rows.push(['Raportul','salvat (Modulul 4, lecția 5)']);
+  const box=document.getElementById('sheet3'),host=document.getElementById('sheet3-list');host.textContent='';
+  rows.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;host.append(a,b);});
+  box.hidden=!rows.length;
+}
+cursProgress();labSheet();
+</script>
+<script>(function(){
+  var btn=document.getElementById('afBtn'),menu=document.getElementById('afMenu');if(!btn||!menu)return;
+  var d=document.documentElement,items=[].slice.call(menu.querySelectorAll('[data-af]'));
+  function get(k,def){try{return localStorage.getItem(k)||def;}catch(e){return def;}}
+  function set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  var cur={text:get('afisare-text','normal'),tema:get('afisare-tema',get('lexicon-theme','auto'))};
+  if(['auto','light','dark'].indexOf(cur.tema)<0)cur.tema='auto';if(['normal','mare','foarte-mare'].indexOf(cur.text)<0)cur.text='normal';
+  function apply(){
+    if(cur.tema==='light'||cur.tema==='dark')d.dataset.theme=cur.tema;else delete d.dataset.theme;
+    if(cur.text==='mare'||cur.text==='foarte-mare')d.dataset.text=cur.text;else delete d.dataset.text;
+    items.forEach(function(it){it.setAttribute('aria-checked',String(cur[it.dataset.af]===it.dataset.v));});
+    var t=menu.querySelector('[data-af="tema"][data-v="'+cur.tema+'"]')||menu.querySelector('[data-af="tema"]');
+    btn.querySelector('.af-ico').innerHTML=t.querySelector('.af-i').innerHTML;
+    var TX={normal:'normal',mare:'mare','foarte-mare':'foarte mare'},TM={auto:'automată',light:'luminoasă',dark:'întunecată'};
+    var lbl='Afișare: tema '+(TM[cur.tema]||'automată')+', text '+(TX[cur.text]||'normal');
+    btn.setAttribute('aria-label',lbl+'. Deschide meniul.');btn.title=lbl;
+  }
+  function open(){menu.hidden=false;btn.setAttribute('aria-expanded','true');
+    var on=menu.querySelector('[aria-checked="true"]')||items[0];on.focus();}
+  function close(back){menu.hidden=true;btn.setAttribute('aria-expanded','false');if(back)btn.focus();}
+  btn.addEventListener('click',function(){menu.hidden?open():close(false);});
+  items.forEach(function(it){it.addEventListener('click',function(){
+    cur[it.dataset.af]=it.dataset.v;
+    if(it.dataset.af==='tema'){set('afisare-tema',cur.tema);set('lexicon-theme',cur.tema);}else set('afisare-text',cur.text);
+    apply();it.focus();});});
+  menu.addEventListener('keydown',function(e){
+    var i=items.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault();close(true);}
+    else if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus();}
+    else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus();}
+    else if(e.key==='Home'){e.preventDefault();items[0].focus();}
+    else if(e.key==='End'){e.preventDefault();items[items.length-1].focus();}
+    else if(e.key==='Tab'){close(false);}
+  });
+  document.addEventListener('click',function(e){if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))close(false);});
+  apply();
+})();</script>
+<script>(function(){var f=document.getElementById('ssForm');if(!f)return;
+var b=document.getElementById('ssBtn'),st=document.querySelector('.ss-stare'),tr=f.querySelector('[type=submit]');
+function deschide(da,fo){f.hidden=!da;b.setAttribute('aria-expanded',da?'true':'false');b.textContent=da?'Închide':'Scrie-mi';if(da&&fo)f.mesaj.focus();}
+b.hidden=false;b.addEventListener('click',function(){st.textContent='';deschide(f.hidden,true);});
+var LINK=/\b[a-z][a-z0-9+.-]*:\/\/|\bwww\.|(^|[^\w@.\/-])([a-z0-9-]+\.)+([a-z]{2,}\/|(com|ro|net|org|info|biz|eu|ru|cn|xyz|top|shop|site|online|link|click|app)(?![\w-]))/i;
+function spune(t){st.textContent=t;st.focus({preventScroll:true});st.scrollIntoView({block:'nearest'});}
+f.addEventListener('submit',function(e){e.preventDefault();st.textContent='';
+  if(!f.mesaj.value.trim()){f.mesaj.value='';f.reportValidity();return;}
+  if(LINK.test(f.mesaj.value)||LINK.test(f.nume.value)){spune('Mesajul nu a plecat, pentru că pare să conțină un link. Din motive de siguranță, linkurile nu sunt primite: scrie, te rog, titlul paginii sau al articolului.');return;}
+  // Adresa paginii pleacă doar de pe site; din fișierele descărcate (file:, cadrele lecțiilor) pleacă doar titlul.
+  var t=document.title,web=/^https?:$/.test(location.protocol);f.pagina.value=web?t+' ('+location.href.split(/[?#]/)[0]+')':t+' (fișier descărcat)';f._subject.value='Lexicon, curs, Laborator: '+t;
+  var date=new FormData(f),er=(date.get('email')||'').trim(),cimp=f.querySelectorAll('textarea,input:not([type=hidden])');
+  cimp.forEach(function(x){x.readOnly=true;});tr.disabled=true;tr.textContent='Se trimite…';
+  var c=new AbortController(),tm=setTimeout(function(){c.abort();},20000);
+  fetch(f.action,{method:'POST',body:date,headers:{Accept:'application/json'},signal:c.signal}).then(function(r){
+    if(r.ok){f.reset();deschide(false);spune(er?'Mulțumesc, mesajul a ajuns. Primești răspuns pe e-mail.':'Mulțumesc, mesajul a ajuns.');}
+    else if(r.status===422)spune('Mesajul nu a plecat. Verifică adresa de e-mail și încearcă din nou.');
+    else spune('Mesajul nu a plecat. Textul tău a rămas aici; încearcă din nou puțin mai târziu.');
+  }).catch(function(x){spune(x&&x.name==='AbortError'?'Serviciul de mesaje nu răspunde. Textul tău a rămas aici; încearcă din nou puțin mai târziu.':'Mesajul nu a plecat. Verifică legătura la internet și încearcă din nou. Textul tău a rămas aici.');
+  }).then(function(){clearTimeout(tm);cimp.forEach(function(x){x.readOnly=false;});tr.disabled=false;tr.textContent='Trimite mesajul';});
+});})();</script>
+</body>
+</html>
